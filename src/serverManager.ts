@@ -955,7 +955,7 @@ export class ServerManager {
     const workspaceRoot = this.configManager.getWorkspaceRoot();
 
     // STEP 3: Verify server jar is present (with user confirmation & custom server option)
-    this.setStartupProgress(2, 'Verifying Server Engine', 'Checking server JAR binary...', 20);
+    this.setStartupProgress(1, 'Verifying Server Engine', 'Checking server JAR binary...', 20);
     let rawJarPath = await findVerifiedServerJar(extensionRoot);
     if (!rawJarPath) {
       const choice = await vscode.window.showInformationMessage(
@@ -1010,10 +1010,10 @@ export class ServerManager {
                   message: `${downMB} MB / ${totalMB} MB (${percent}%)`,
                 });
                 this.setStartupProgress(
-                  2,
-                  'Downloading Server Engine',
-                  `Downloading engine binary: ${downMB} MB / ${totalMB} MB (${percent}%)`,
-                  Math.round(20 + percent * 0.25),
+                  1,
+                  percent === 100 ? 'Verifying Server Download' : 'Downloading Server Engine',
+                  percent === 100 ? 'Download complete. Checking file integrity...' : `Downloading engine binary: ${downMB} MB / ${totalMB} MB (${percent}%)`,
+                  Math.round(20 + percent * 0.2),
                   { downloadedMB: downMB, totalMB, percent }
                 );
               },
@@ -1033,24 +1033,26 @@ export class ServerManager {
         return false;
       }
     }
-    this.setStartupProgress(2, 'Server Engine Ready', 'Server binary verified.', 40);
+    this.setStartupProgress(1, 'Server Engine Ready', 'Server binary verified.', 40);
 
     // STEP 4: Resolve Java runtime
-    this.setStartupProgress(1, 'Resolving Java Runtime', 'Locating Java 21 environment...', 42);
+    this.setStartupProgress(2, 'Resolving Java Runtime', 'Locating Java 21 environment...', 42);
     let javaCmd = 'java';
     try {
       javaCmd = await resolveJavaExecutable(extensionRoot, workspaceRoot, (percent, downMB, totalMB) => {
         this.outputChannel.appendLine(`[MangaBar] Downloading Java runtime: ${downMB}/${totalMB} MB (${percent}%)`);
         this.setStartupProgress(
-          1,
-          'Downloading Java Runtime',
-          `Downloading portable JRE 21: ${downMB} MB / ${totalMB} MB (${percent}%)`,
-          Math.round(10 + percent * 0.3),
+          2,
+          percent === 100 ? 'Verifying Java Download' : 'Downloading Java Runtime',
+          percent === 100 ? 'Download complete. Checking file integrity...' : `Downloading portable JRE 21: ${downMB} MB / ${totalMB} MB (${percent}%)`,
+          Math.round(42 + percent * 0.06),
           { downloadedMB: downMB, totalMB, percent }
         );
+      }, () => {
+        this.setStartupProgress(2, 'Installing Java Runtime', 'Verified download. Extracting and checking Java...', 49);
       });
       this.outputChannel.appendLine(`[MangaBar] Using Java runtime: ${javaCmd}`);
-      this.setStartupProgress(1, 'Java Runtime Ready', `Using Java: ${path.basename(javaCmd)}`, 50);
+      this.setStartupProgress(2, 'Java Runtime Ready', `Using Java: ${path.basename(javaCmd)}`, 50);
     } catch (javaErr: any) {
       this.outputChannel.appendLine(`[MangaBar] Java resolution notice: ${javaErr.message}`);
       const isNet = /ENOTFOUND|ECONNREFUSED|ETIMEDOUT|fetch failed|getaddrinfo|network/i.test(javaErr.message || '');

@@ -99,7 +99,13 @@ async function run() {
     const marker = path.join(downloads,'upgrade-test-marker.txt');
     fs.writeFileSync(marker,'preserve me');
     manager = new New({extensionPath:candidateRoot});
+    const progressEvents = [];
+    const originalProgress = manager.setStartupProgress.bind(manager);
+    manager.setStartupProgress = (...args) => { progressEvents.push(args); originalProgress(...args); };
     assert.ok(await manager.startServer(), 'Candidate startup failed');
+    assert.ok(progressEvents.some(p => p[0] === 1 && p[1] === 'Verifying Server Engine'));
+    assert.ok(progressEvents.some(p => p[0] === 2 && p[1] === 'Resolving Java Runtime'));
+    assert.ok(progressEvents.some(p => p[0] === 1 && p[4]?.percent === 100 && p[1] === 'Verifying Server Download'));
     assert.deepEqual(await check(manager), expected);
     assert.equal(fs.readFileSync(marker,'utf8'),'preserve me');
     const newJar = path.join(candidateRoot,'bin','mangabar-server-v2.4.2373.jar');

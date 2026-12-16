@@ -212,7 +212,8 @@ export async function findLocalJreExecutable(extensionRoot: string, workspaceRoo
 export async function resolveJavaExecutable(
   extensionRoot: string,
   workspaceRoot?: string,
-  onProgress?: (percent: number, downloadedMB: string, totalMB: string) => void
+  onProgress?: (percent: number, downloadedMB: string, totalMB: string) => void,
+  onExtract?: () => void
 ): Promise<string> {
   // 1. Check portable bundled JRE in extension or workspace
   const localJre = await findLocalJreExecutable(extensionRoot, workspaceRoot);
@@ -248,7 +249,7 @@ export async function resolveJavaExecutable(
 
     await downloadFileWithRedirects(ADOPTIUM_JRE21_URL, zipPath, (downloaded, total) => {
       if (onProgress && total > 0) {
-        const percent = Math.min(100, Math.round((downloaded / total) * 100));
+        const percent = Math.min(100, Math.floor((downloaded / total) * 100));
         const downMB = (downloaded / (1024 * 1024)).toFixed(1);
         const totMB = (total / (1024 * 1024)).toFixed(1);
         onProgress(percent, downMB, totMB);
@@ -256,6 +257,7 @@ export async function resolveJavaExecutable(
     }, JRE21_SHA256);
 
     try {
+      onExtract?.();
       const escape = (value: string) => value.replace(/'/g, "''");
       await execFileAsync('powershell', ['-NoProfile', '-Command',
         `Expand-Archive -LiteralPath '${escape(zipPath)}' -DestinationPath '${escape(staging)}' -Force`],
@@ -385,7 +387,7 @@ export async function ensureServerJar(
 
   await downloadFileWithRedirects(downloadUrl, jarPath, (downloaded, total) => {
     if (onProgress && total > 0) {
-      const percent = Math.min(100, Math.round((downloaded / total) * 100));
+      const percent = Math.min(100, Math.floor((downloaded / total) * 100));
       onProgress(percent, (downloaded / 1048576).toFixed(1), (total / 1048576).toFixed(1));
     }
   }, SERVER_SHA256);

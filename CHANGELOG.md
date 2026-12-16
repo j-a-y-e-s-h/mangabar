@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Stop loading older engine bytecode overrides on the new version and update the managed Java runtime.
 
 ### Fixed
+- Distinguish download progress from overall setup in both startup views; show verification and Java extraction explicitly and keep startup steps in execution order.
 - Avoid blocking the IDE extension host during engine verification, Java probing and runtime extraction; throttle download progress and avoid repeated engine discovery.
 - Verify server engine downloads and cached server binaries against the published SHA-256 digest.
 - Verify the downloaded Windows Java archive before extraction; require Java 21 or newer.
