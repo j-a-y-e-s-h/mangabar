@@ -71,7 +71,9 @@
     "onCommand:mangabar.reloadView",
     "onCommand:mangabar.configureStorage",
     "onCommand:mangabar.configureSleepTimeout",
-    "onCommand:mangabar.openWebBrowser"
+    "onCommand:mangabar.openWebBrowser",
+    "onCommand:mangabar.checkForUpdates",
+    "onCommand:mangabar.openSourceComponents"
   ],
   "contributes": {
     "viewsContainers": {
@@ -158,6 +160,16 @@
         "title": "Open in External Browser",
         "category": "MangaBar",
         "icon": "$(globe)"
+      },
+      {
+        "command": "mangabar.checkForUpdates",
+        "title": "Check for Updates",
+        "category": "MangaBar"
+      },
+      {
+        "command": "mangabar.openSourceComponents",
+        "title": "Open-source Components",
+        "category": "MangaBar"
       }
     ],
     "keybindings": [
@@ -253,6 +265,11 @@
           "default": 5,
           "minimum": 0,
           "description": "Minutes of inactivity before MangaBar background server automatically sleeps to conserve RAM. Set to 0 to disable auto-sleep. Server will never sleep while the Reader tab or Sidebar is actively open."
+        },
+        "mangabar.checkForUpdates": {
+          "type": "boolean",
+          "default": true,
+          "description": "Check for published MangaBar releases at most once a day when the extension activates. Never installs an update automatically."
         }
       }
     }

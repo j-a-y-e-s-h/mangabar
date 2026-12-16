@@ -65,9 +65,7 @@ export function getReaderEnhancerScript(): string {
       .replace(/Suwayomi-Server/gi, 'MangaBar Engine')
       .replace(/Suwayomi Server/gi, 'MangaBar Server')
       .replace(/Suwayomi/gi, 'MangaBar')
-      .replace(/Tachidesk/gi, 'MangaBar Core')
-      .replace(/Tachiyomi/gi, 'MangaBar')
-      .replace(/Mihon/gi, 'MangaBar');
+      .replace(/Tachidesk/gi, 'MangaBar Core');
   }
 
   // Intercept document.title property setter directly
@@ -173,7 +171,7 @@ export function getReaderEnhancerScript(): string {
     if (node.nodeType === 1 /* Node.ELEMENT_NODE */) {
       const el = node;
       // Skip extensions, sources, manga lists and cards from recursive DOM walking
-      if (isExcludedFromScrubbing(el)) {
+      if (isExcludedFromScrubbing(el) || (el.closest && el.closest('a, [data-mangabar-credits]'))) {
         return;
       }
       ['title', 'alt', 'aria-label', 'placeholder'].forEach((attr) => {
@@ -205,6 +203,8 @@ export function getReaderEnhancerScript(): string {
       document.title = scrubBrandText(document.title);
     }
     ensureMangaBarFavicon();
+    // Keep upstream project attribution and links intact on the About screen.
+    if (/(?:^|\\/)about(?:\\/|$)/i.test(getPathAndHash())) return;
     scrubImagesAndLogos();
 
     // High-performance shell selector targeting: bypasses walking the 1440+ extension item cards
@@ -213,8 +213,6 @@ export function getReaderEnhancerScript(): string {
     );
     if (shellContainers && shellContainers.length > 0) {
       shellContainers.forEach((container) => scrubNode(container));
-    } else if (document.body) {
-      scrubNode(document.body);
     }
   }
 

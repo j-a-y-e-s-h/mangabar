@@ -28,7 +28,7 @@ const mock = {
   workspace: {workspaceFolders: [], getConfiguration: () => ({get: (key, fallback) => settings[key] ?? fallback})},
   window: {
     createOutputChannel: () => ({append: s => process.stdout.write(s), appendLine: console.log, show(){}, dispose(){}}),
-    showInformationMessage: async () => { prompts++; return 'Download & Setup'; },
+    showInformationMessage: async (...args) => { prompts++; return args.includes('Back up and start') ? 'Back up and start' : 'Download & Setup'; },
     showErrorMessage: async message => { console.error(message); },
     withProgress: async (_options, fn) => fn({report(){}}),
   }
@@ -129,6 +129,17 @@ async function run() {
     }
     assert.ok(stores.some(s => s.indexUrl.includes('keiyoushi/extensions') && s.indexUrl.endsWith('/index.pb')), 'Updated source store did not load');
     console.log('PASS: backend version and migrated extension store', stores.map(s => s.name));
+    const managedCheck = await fetch(manager.getServerUrl() + '/api/graphql', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({operationName:'CHECK_FOR_SERVER_UPDATES', query:'query CHECK_FOR_SERVER_UPDATES { checkForServerUpdates { channel tag url __typename } }', variables:{}}),
+    });
+    const managedData = await managedCheck.json();
+    assert.equal(managedData.extensions.managedBy, 'MangaBar release channel');
+    assert.deepEqual(managedData.data.checkForServerUpdates, []);
+    const snapshots = fs.readdirSync(data + '.mangabar-backups').filter(name => name.startsWith('snapshot-'));
+    assert.equal(snapshots.length, 1);
+    assert.equal(fs.readFileSync(path.join(data + '.mangabar-backups', snapshots[0], 'downloads', 'upgrade-test-marker.txt'), 'utf8'), 'preserve me');
+    assert.equal(fs.readFileSync(path.join(data, '.mangabar-engine-version'), 'utf8').trim(), 'v2.4.2373');
     const before = prompts;
     assert.ok(await manager.restartServer(), 'Candidate restart failed');
     assert.deepEqual(await check(manager), expected);

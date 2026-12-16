@@ -1,5 +1,6 @@
 name: Verify extension
 on:
+  workflow_call:
   pull_request:
     branches: [main]
   push:
@@ -19,6 +20,6 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: node --experimental-strip-types --test test/installer.test.mjs
+      - run: node --experimental-strip-types --test test/installer.test.mjs test/managedUpdates.test.mjs
       - run: node esbuild.js
       - run: node scripts/verify-enhancer.js

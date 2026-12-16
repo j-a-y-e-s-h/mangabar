@@ -232,3 +232,10 @@ MangaBar runs natively across all major desktop operating systems and modern cod
 - Distributed under the [MIT License](LICENSE).
 - Powered by open source community extensions and reader engines. All manga and comic content belongs to their respective creators and publishers.
 - Maintained by [Jayesh](https://github.com/j-a-y-e-s-h) on GitHub.
+
+
+## Managed updates and recovery
+
+MangaBar checks its own published stable VSIX releases, not untested upstream engine versions. Use **MangaBar: Check for Updates** from the Command Palette, or the IDE extension manager. Updates are never silently installed by MangaBar. On first startup with a new engine and existing data, close every server instance and approve a local snapshot of the complete data folder and any separate downloads folder. The sibling `*.mangabar-backups` folder may require substantial free space; if the copy fails, migration does not start. The engine file is versioned and the old binary is not overwritten. Keep backups until you have tested reading and downloads. For recovery, stop the engine, install the previous verified VSIX, and use a separate copy of the backup as the configured data/download directories. Never overwrite a live library or newer reading progress. This is a manual recovery path, not an automatic rollback guarantee. Remote servers are managed separately.
+
+MangaBar is an independent IDE client built on Suwayomi. See [third-party components](THIRD_PARTY_NOTICES.md) and the **MangaBar: Open-source Components** command.

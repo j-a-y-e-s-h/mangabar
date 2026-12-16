@@ -17,7 +17,7 @@ import {
   toSafePath,
 } from './installer';
 import { getReaderEnhancerScript } from './readerEnhancer';
-import { patchWebUIDirectories } from './webuiPatcher';
+import { createUpgradeSnapshot, needsUpgradeSnapshot, recordEngineVersion, isStandaloneServerUpdateQuery } from './managedUpdates';
 
 export type ServerState = 'STOPPED' | 'STARTING' | 'RUNNING' | 'ERROR';
 
@@ -240,19 +240,10 @@ export class ServerManager {
     }
 
     return new Promise((resolve) => {
-      // Auto-brand WebUI cache directories asynchronously in the background
-      setImmediate(() => {
-        try {
-          patchWebUIDirectories(this.context.extensionPath, this.outputChannel);
-        } catch (err: any) {
-          this.outputChannel.appendLine(`[MangaBar] WebUI disk patch error: ${err.message}`);
-        }
-      });
-
       const targetPort = this.currentPort;
       const enhancerCode = getReaderEnhancerScript();
 
-      this.proxyServer = http.createServer((req, res) => {
+      this.proxyServer = http.createServer(async (req, res) => {
         this.resetIdleTimer();
         // 1. Serve enhancer script
         if (req.url === '/__mangabar_enhancer.js') {
@@ -339,6 +330,26 @@ export class ServerManager {
         }
       }
 
+        // MangaBar owns the release channel for its local reader. Leave all other API operations unchanged.
+        let bufferedBody: Buffer | undefined;
+        const bodyLength = Number(req.headers['content-length']);
+        if (!this.configManager.getCustomServerUrl() && req.method === 'POST' && cleanUrl === '/api/graphql' &&
+            String(req.headers['content-type'] || '').startsWith('application/json') && !req.headers['content-encoding'] &&
+            Number.isSafeInteger(bodyLength) && bodyLength > 0 && bodyLength <= 65536) {
+          try {
+            const chunks: Buffer[] = [];
+            for await (const chunk of req) chunks.push(Buffer.from(chunk));
+            bufferedBody = Buffer.concat(chunks);
+            if (isStandaloneServerUpdateQuery(bufferedBody.toString('utf8'))) {
+              res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+              res.end(JSON.stringify({ data: { checkForServerUpdates: [] }, extensions: { managedBy: 'MangaBar release channel' } }));
+              return;
+            }
+          } catch {
+            res.writeHead(400); res.end('Invalid request body'); return;
+          }
+        }
+
         // 2. Forward request to MangaBar server engine
         const headers: http.IncomingHttpHeaders = { ...req.headers, host: `127.0.0.1:${targetPort}` };
         delete headers['accept-encoding'];
@@ -354,8 +365,8 @@ export class ServerManager {
           (upstreamRes) => {
             const contentType = upstreamRes.headers['content-type'] || '';
             const isHtml = contentType.includes('text/html');
-            const isReaderJs = !!req.url && /\/assets\/Reader-[A-Za-z0-9_-]+\.js(?:\?.*)?$/.test(req.url);
-            const isReaderServiceJs = !!req.url && /\/assets\/ReaderService-[A-Za-z0-9_-]+\.js(?:\?.*)?$/.test(req.url);
+            const isReaderJs = !!req.url && /\/assets\/Reader(?:-legacy)?-[A-Za-z0-9_-]+\.js(?:\?.*)?$/.test(req.url);
+            const isReaderServiceJs = !!req.url && /\/assets\/ReaderService(?:-legacy)?-[A-Za-z0-9_-]+\.js(?:\?.*)?$/.test(req.url);
             const isIndexJs = !!req.url && /\/assets\/index(?:-legacy)?-[A-Za-z0-9_-]+\.js(?:\?.*)?$/.test(req.url);
 
             const accept = req.headers['accept'] || '';
@@ -398,16 +409,7 @@ export class ServerManager {
                   .replace(/<meta\s+name="apple-mobile-web-app-title"\s+content=".*?"\s*\/?>/gi, '<meta name="apple-mobile-web-app-title" content="MangaBar" />')
                   .replace(/<meta\s+name="description"\s+content=".*?"\s*\/?>/gi, '<meta name="description" content="MangaBar - Manga & Comic Reader" />')
                   .replace(/<link[^>]*rel=["'](?:shortcut )?icon["'][^>]*>/gi, '')
-                  .replace(/<link[^>]*rel=["']apple-touch-icon["'][^>]*>/gi, '')
-                  .replace(/https:\/\/github\.com\/(?:Suwayomi|MangaBar)\/(?:Suwayomi-)?(?:Server|WebUI|Engine|MangaBar)(?:%20| )?(?:Engine)?/gi, 'https://github.com/j-a-y-e-s-h/mangabar')
-                  .replace(/https:\/\/discord\.gg\/DDZdqZWaHA/gi, 'https://github.com/j-a-y-e-s-h/mangabar/discussions')
-                  .replace(/Suwayomi(-WebUI)?/gi, 'MangaBar')
-                  .replace(/Suwayomi-Server/gi, 'MangaBar Engine')
-                  .replace(/Suwayomi Server/gi, 'MangaBar Server')
-                  .replace(/Suwayomi/gi, 'MangaBar')
-                  .replace(/Tachidesk/gi, 'MangaBar Core')
-                  .replace(/Tachiyomi/gi, 'MangaBar')
-                  .replace(/Mihon/gi, 'MangaBar');
+                  .replace(/<link[^>]*rel=["']apple-touch-icon["'][^>]*>/gi, '');
 
                 // Inject proper favicon, touch icon tags, and dark-theme background style in head
                 const faviconTags =
@@ -511,7 +513,7 @@ export class ServerManager {
           }
         });
 
-        req.pipe(upstream);
+        if (bufferedBody) upstream.end(bufferedBody); else req.pipe(upstream);
       });
 
       this.proxyServer.on('upgrade', (req, socket, head) => {
@@ -753,84 +755,27 @@ export class ServerManager {
     });
   }
 
-  /**
-   * Finds the PID listening on a given port on Windows/Unix asynchronously.
-   */
-  private async getListeningPid(port: number): Promise<number | null> {
-    return new Promise((resolve) => {
-      try {
-        if (process.platform === 'win32') {
-          child_process.exec(`netstat -ano | findstr :${port}`, { windowsHide: true }, (err, stdout) => {
-            if (err || !stdout) return resolve(null);
-            const lines = stdout.split('\n');
-            for (const line of lines) {
-              if (line.includes('LISTENING')) {
-                const parts = line.trim().split(/\s+/);
-                const pid = parseInt(parts[parts.length - 1], 10);
-                if (!isNaN(pid) && pid > 0) {
-                  return resolve(pid);
-                }
-              }
-            }
-            resolve(null);
-          });
-        } else {
-          child_process.exec(`lsof -ti :${port}`, (err, stdout) => {
-            if (err || !stdout) return resolve(null);
-            const pid = parseInt(stdout.trim(), 10);
-            resolve(!isNaN(pid) && pid > 0 ? pid : null);
-          });
-        }
-      } catch {
-        resolve(null);
-      }
+  // Only signal the exact process spawned by this manager, never a PID found by port.
+  private async terminateOwnedChild(): Promise<void> {
+    const child = this.childProcess;
+    if (!child) return;
+    const exited = () => child.exitCode !== null || child.signalCode !== null;
+    const wait = (ms: number) => new Promise<void>(resolve => {
+      if (exited()) { resolve(); return; }
+      const done = () => { clearTimeout(timer); child.removeListener('exit', done); resolve(); };
+      const timer = setTimeout(done, ms);
+      child.once('exit', done);
     });
-  }
-
-  private isPidAlive(pid: number): boolean {
-    try {
-      process.kill(pid, 0);
-      return true;
-    } catch {
-      return false;
+    if (!exited()) {
+      child.kill('SIGTERM');
+      await wait(5000);
     }
-  }
-
-  /**
-   * Forcefully kills a process by PID and awaits its termination asynchronously.
-   */
-  private async forceKillPid(pid: number): Promise<void> {
-    await new Promise<void>((resolve) => {
-      try {
-        if (process.platform === 'win32') {
-          child_process.exec(`taskkill /F /T /PID ${pid}`, { windowsHide: true }, () => resolve());
-        } else {
-          process.kill(-pid, 'SIGKILL');
-          resolve();
-        }
-      } catch {
-        resolve();
-      }
-    });
-
-    const start = Date.now();
-    while (Date.now() - start < 3000) {
-      if (!this.isPidAlive(pid)) {
-        break;
-      }
-      await new Promise((r) => setTimeout(r, 100));
+    if (!exited()) {
+      child.kill('SIGKILL');
+      await wait(3000);
     }
-  }
-
-  /**
-   * Kills any process holding the specified port and awaits clearance.
-   */
-  private async killProcessOnPort(port: number): Promise<void> {
-    const pid = await this.getListeningPid(port);
-    if (pid) {
-      this.outputChannel.appendLine(`[MangaBar] Terminating process (PID: ${pid}) holding port ${port}...`);
-      await this.forceKillPid(pid);
-    }
+    if (!exited()) throw new Error('MangaBar engine did not stop. Close it manually before retrying.');
+    if (this.childProcess === child) this.childProcess = null;
   }
 
   /**
@@ -996,24 +941,12 @@ export class ServerManager {
       return true;
     }
 
-    // STEP 2: If port is occupied by an unresponsive process or lingering zombie, clean it up
-    const available = await this.isPortAvailable(this.currentPort);
-    if (!available) {
-      this.outputChannel.appendLine(
-        `[MangaBar] Port ${this.currentPort} is busy. Checking for lingering zombie processes...`
-      );
-      await this.killProcessOnPort(this.currentPort);
-      await new Promise((r) => setTimeout(r, 1200));
-
-      // Re-verify port availability
-      const rechecked = await this.isPortAvailable(this.currentPort);
-      if (!rechecked) {
-        this.setState('ERROR');
-        vscode.window.showErrorMessage(
-          `Port ${this.currentPort} is occupied by another application and could not be freed.`
-        );
-        return false;
-      }
+    // Never terminate an unrelated application occupying this port.
+    if (!await this.isPortAvailable(this.currentPort)) {
+      this.setState('ERROR');
+      this.lastErrorDetail = 'MangaBar port is occupied. Stop the other server yourself or choose a different port.';
+      vscode.window.showErrorMessage(this.lastErrorDetail);
+      return false;
     }
 
     this.setState('STARTING');
@@ -1138,6 +1071,29 @@ export class ServerManager {
       return false;
     }
     const jarPath = toSafePath(rawJarPath);
+
+    // Download/Java validation is finished. Back up existing data before any migration.
+    const configuredDataDir = this.configManager.getDataDirectory();
+    let upgradeSnapshot: string | undefined;
+    try {
+      if (!await this.isPortAvailable(this.currentPort)) throw new Error('The configured port is no longer free.');
+      if (await needsUpgradeSnapshot(configuredDataDir, SERVER_VERSION)) {
+        const consent = await vscode.window.showInformationMessage(
+          'MangaBar needs a local backup before this engine version opens your library. Close all other MangaBar/server instances first. This copies the data and downloads and may require substantial disk space.',
+          { modal: true }, 'Back up and start', 'Cancel'
+        );
+        if (consent !== 'Back up and start') { this.setState('STOPPED'); return false; }
+        upgradeSnapshot = await vscode.window.withProgress(
+          { location: vscode.ProgressLocation.Notification, title: 'MangaBar: Backing up library and downloads', cancellable: false },
+          () => createUpgradeSnapshot(configuredDataDir, this.configManager.getDownloadDirectory())
+        );
+        this.outputChannel.appendLine('[MangaBar] Recovery snapshot: ' + upgradeSnapshot);
+      }
+      if (!await this.isPortAvailable(this.currentPort)) throw new Error('The configured port is occupied; no migration was started.');
+    } catch (err) {
+      this.lastErrorDetail = 'MangaBar upgrade preparation failed: ' + String(err);
+      this.setState('ERROR'); vscode.window.showErrorMessage(this.lastErrorDetail); return false;
+    }
 
     // Prepare data directory and config
     const rawDataDir = this.configManager.prepareDataDirectory(this.currentPort);
@@ -1278,7 +1234,9 @@ export class ServerManager {
       () => lastErrorOutput
     );
 
-    if (ready) {
+    if (ready && !processExitedEarly && (await this.getBackendVersion(this.currentPort))?.replace(/^v/, '') === SERVER_VERSION.slice(1)) {
+      try { await recordEngineVersion(rawDataDir, SERVER_VERSION); }
+      catch (err) { this.outputChannel.appendLine('[MangaBar] Could not record engine version: ' + String(err)); }
       this.setStartupProgress(4, 'Server Ready', 'Web Reader mounted successfully.', 100);
       await this.startProxyServer();
       this.setState('RUNNING');
@@ -1291,15 +1249,9 @@ export class ServerManager {
         '[MangaBar Error] Server startup failed or timed out. Force-terminating process to release database locks...'
       );
       this.stopLogTailing();
-      if (this.childProcess) {
-        const pid = this.childProcess.pid;
-        if (pid) {
-          await this.forceKillPid(pid);
-        }
-        this.childProcess = null;
-      }
-      await this.killProcessOnPort(this.currentPort);
+      try { await this.terminateOwnedChild(); } catch (err) { this.outputChannel.appendLine(String(err)); }
       this.setState('ERROR');
+      if (upgradeSnapshot) vscode.window.showErrorMessage('MangaBar update did not start. Your pre-upgrade backup is at ' + upgradeSnapshot + '. Do not overwrite your current library; use the recovery instructions.');
       return false;
     }
   }
@@ -1373,86 +1325,30 @@ export class ServerManager {
   }
 
   public async stopServer(): Promise<void> {
+    if (this.startingPromise) await this.startingPromise.catch(() => false);
     this.stopLogTailing();
-    if (this.idleTimer) {
-      clearTimeout(this.idleTimer);
-      this.idleTimer = null;
-    }
-    const port = this.currentPort;
-    this.outputChannel.appendLine(`[MangaBar] Stopping server on port ${port}...`);
-
-    if (this.childProcess) {
-      const pid = this.childProcess.pid;
-      if (pid) {
-        await this.forceKillPid(pid);
-      }
-      this.childProcess = null;
-    }
-
-    // Also check and kill any remaining process holding the port
-    await this.killProcessOnPort(port);
-
-    // Await port release
-    const start = Date.now();
-    while (Date.now() - start < 3000) {
-      const isFree = await this.isPortAvailable(port);
-      if (isFree) {
-        break;
-      }
-      await new Promise((r) => setTimeout(r, 150));
-    }
-
+    if (this.idleTimer) { clearTimeout(this.idleTimer); this.idleTimer = null; }
+    try { await this.terminateOwnedChild(); }
+    catch (err) { this.setState('ERROR'); this.outputChannel.appendLine(String(err)); throw err; }
     this.currentStartupProgress = null;
     this.stopProxyServer();
     this.setState('STOPPED');
-    this.outputChannel.appendLine('[MangaBar] Server stopped cleanly and port released.');
+    this.outputChannel.appendLine('[MangaBar] Stopped owned engine or detached external connection.');
   }
 
-  /**
-   * Safely restarts the MangaBar server engine backend with proper lock and port clearance.
-   */
   public async restartServer(): Promise<boolean> {
-    this.outputChannel.appendLine('[MangaBar] Initiating safe server restart...');
-    this.setState('STARTING');
-
-    // Step 1: Cleanly stop existing server and await process termination
+    if (this.state === 'RUNNING' && !this.childProcess) {
+      vscode.window.showInformationMessage('MangaBar is connected to a server managed elsewhere. Restart it manually.');
+      return false;
+    }
     await this.stopServer();
-
-    // Step 2: Cooldown to allow OS file handles and H2 database lock (server.mv.db) to release
-    this.outputChannel.appendLine('[MangaBar] Releasing database locks and network sockets...');
-    await new Promise((r) => setTimeout(r, 1500));
-
-    // Step 3: Re-verify port availability; force-kill any lingering zombie if needed
-    let available = await this.isPortAvailable(this.currentPort);
-    if (!available) {
-      this.outputChannel.appendLine(
-        `[MangaBar] Port ${this.currentPort} still busy after stop. Cleaning up lingering process...`
-      );
-      await this.killProcessOnPort(this.currentPort);
-      await new Promise((r) => setTimeout(r, 1000));
-      available = await this.isPortAvailable(this.currentPort);
-    }
-
-    this.setState('STOPPED');
-
-    // Step 4: Start fresh server instance
-    const success = await this.startServer();
-    if (!success) {
-      // If first attempt failed (e.g. slight lock contention), retry once more after 2s
-      this.outputChannel.appendLine(
-        '[MangaBar] First restart attempt did not succeed. Retrying once after clearing locks...'
-      );
-      await this.stopServer();
-      await new Promise((r) => setTimeout(r, 2000));
-      return await this.startServer();
-    }
-    return success;
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    return this.startServer();
   }
 
   public dispose() {
     this.stopWatchdog();
     this.stopProxyServer();
-    this.stopServer();
     this.outputChannel.dispose();
     this.stateChangeEmitter.dispose();
     this.startupProgressEmitter.dispose();

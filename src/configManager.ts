@@ -259,39 +259,6 @@ export class ConfigManager {
       console.error('Failed to write server.conf:', err);
     }
 
-    // Also sanitize external/system Tachidesk and Suwayomi config files to prevent headless browser launch crashes
-    const extraConfigPaths = [
-      path.join(process.env.LOCALAPPDATA || '', 'Tachidesk', 'server.conf'),
-      path.join(os.homedir(), '.local', 'share', 'Tachidesk', 'server.conf'),
-      path.join(os.homedir(), '.suwayomi', 'server.conf'),
-    ];
-
-    for (const extraPath of extraConfigPaths) {
-      if (fs.existsSync(extraPath)) {
-        try {
-          let content = fs.readFileSync(extraPath, 'utf8');
-          let modified = false;
-          if (content.includes('server.initialOpenInBrowserEnabled = true')) {
-            content = content.replace(/server\.initialOpenInBrowserEnabled\s*=\s*true/g, 'server.initialOpenInBrowserEnabled = false');
-            modified = true;
-          }
-          if (content.includes('server.systemTrayEnabled = true')) {
-            content = content.replace(/server\.systemTrayEnabled\s*=\s*true/g, 'server.systemTrayEnabled = false');
-            modified = true;
-          }
-          if (content.includes('server.kcefEnabled = true')) {
-            content = content.replace(/server\.kcefEnabled\s*=\s*true/g, 'server.kcefEnabled = false');
-            modified = true;
-          }
-          if (modified) {
-            fs.writeFileSync(extraPath, content, 'utf8');
-          }
-        } catch {
-          // Ignore permission or file lock errors
-        }
-      }
-    }
-
     return dataDir;
   }
 }

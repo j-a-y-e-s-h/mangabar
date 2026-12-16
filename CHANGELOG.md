@@ -9,7 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- MangaBar-managed stable release notifications and explicit pre-upgrade library/download snapshots.
+- Require automated verification and backend smoke tests before publishing to extension stores.
+
 ### Changed
+- Stop only MangaBar-owned processes; never terminate an unrelated listener by port.
+- Keep upstream credits in About, and avoid modifying external WebUI caches and other server configuration files.
 - Test upgrade to Suwayomi v2.4.2373 from the official upstream release; retain the prior engine file for rollback.
 - Stop loading older engine bytecode overrides on the new version and update the managed Java runtime.
 
