@@ -81,7 +81,9 @@ async function run() {
   fs.copyFileSync(releaseJar, path.join(baselineRoot,'bin','mangabar-server.jar'));
   const oldClasses = path.join(releaseFiles, 'extension', 'bin', 'classes');
   if (fs.existsSync(oldClasses)) fs.cpSync(oldClasses, path.join(baselineRoot,'bin','classes'), {recursive:true});
-  console.log('Baseline release contains hotfix classes:', fs.existsSync(oldClasses));
+  assert.ok(fs.existsSync(oldClasses), 'Published baseline hotfix classes missing');
+  fs.cpSync(oldClasses, path.join(candidateRoot,'bin','classes'), {recursive:true});
+  console.log('Preserving published hotfix classes in candidate, as in the test package.');
   // Candidate fresh setup will download through its actual pinned installer.
   const Old = loadManager(baseline, 'baseline');
   const New = loadManager(root, 'candidate');
