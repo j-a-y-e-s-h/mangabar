@@ -16,7 +16,7 @@ jobs:
       - run: npm ci
       - name: Build candidate only (no publishing)
         run: |
-          npm version 0.2.5 --no-git-tag-version --ignore-scripts
+          node -e "if (require('./package.json').version !== '0.2.5') process.exit(1)"
           node esbuild.js
           npx --yes @vscode/vsce package --no-dependencies
           python - <<'PY'

@@ -836,7 +836,7 @@ export class ServerManager {
       '| |  | | (_| | | | | (_| | (_| | |_) | (_| | |   ',
       '|_|  |_|\\__,_|_| |_|\\__, |\\__,_|____/ \\__,_|_|   ',
       '                    |___/                        ',
-      'MangaBar Server Engine v0.2.4 • High-Performance Manga Server',
+      `MangaBar • Extension v${this.context.extension?.packageJSON?.version ?? 'development'} • Engine ${SERVER_VERSION}`,
       '========================================================================',
     ].join('\n');
     this.outputChannel.appendLine(banner);

@@ -14,8 +14,10 @@ jobs:
     uses: ./.github/workflows/verify.yml
   backend-upgrade:
     uses: ./.github/workflows/backend-upgrade.yml
+  resource-comparison:
+    uses: ./.github/workflows/resource-comparison.yml
   publish-stores:
-    needs: [verify, backend-upgrade]
+    needs: [verify, backend-upgrade, resource-comparison]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
@@ -38,6 +40,24 @@ jobs:
 
       - name: Package VSIX
         run: npx @vscode/vsce package --no-dependencies
+
+      - name: Validate and attach the exact VSIX to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          file="mangabar-${version}.vsix"
+          python - "$file" "$version" <<'PY'
+          import sys, zipfile, json
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              assert json.loads(z.read('extension/package.json'))['version'] == sys.argv[2]
+              assert 'extension/dist/extension.js' in z.namelist()
+              assert 'extension/THIRD_PARTY_NOTICES.md' in z.namelist()
+              assert not any(n.startswith(('extension/bin/classes/', 'extension/data/')) for n in z.namelist())
+          PY
+          sha256sum "$file" > SHA256SUMS.txt
+          gh release upload "$GITHUB_REF_NAME" "$file" SHA256SUMS.txt
 
       - name: Publish to VS Code Marketplace
         env:
