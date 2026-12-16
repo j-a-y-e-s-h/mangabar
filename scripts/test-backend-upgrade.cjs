@@ -1,0 +1,118 @@
+// Runs only in a disposable CI runner. VS Code API is stubbed; Java, the
+// actual extension server manager, HTTP proxy and database are real.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const os = require('node:os');
+const net = require('node:net');
+const Module = require('node:module');
+const { buildSync } = require('esbuild');
+const { createHash } = require('node:crypto');
+
+const root = path.resolve(__dirname, '..');
+const baseline = path.resolve(process.argv[2]);
+const releaseJar = path.resolve(process.argv[3]);
+const releaseFiles = path.resolve(process.argv[4]);
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mangabar-upgrade-'));
+const data = path.join(tmp, 'data');
+const downloads = path.join(tmp, 'downloads');
+const settings = { dataDirectory: data, downloadDirectory: downloads, idleSleepTimeout: 0 };
+let prompts = 0;
+class Emitter {
+  constructor() { this.event = () => ({dispose(){}}); }
+  fire() {}
+  dispose() {}
+}
+const mock = {
+  EventEmitter: Emitter, ProgressLocation: {Notification: 15},
+  workspace: {workspaceFolders: [], getConfiguration: () => ({get: (key, fallback) => settings[key] ?? fallback})},
+  window: {
+    createOutputChannel: () => ({append: s => process.stdout.write(s), appendLine: console.log, show(){}, dispose(){}}),
+    showInformationMessage: async () => { prompts++; return 'Download & Setup'; },
+    showErrorMessage: async message => { console.error(message); },
+    withProgress: async (_options, fn) => fn({report(){}}),
+  }
+};
+const originalLoad = Module._load;
+Module._load = function(name, ...args) {
+  return name === 'vscode' ? mock : originalLoad.call(this, name, ...args);
+};
+async function getPort() {
+  const server = net.createServer();
+  await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+function loadManager(source, label) {
+  const file = path.join(tmp, label + '.cjs');
+  buildSync({entryPoints:[path.join(source, 'src/serverManager.ts')], outfile:file,
+    platform:'node', target:'node20', format:'cjs', bundle:true, external:['vscode']});
+  return require(file).ServerManager;
+}
+async function check(manager) {
+  const base = manager.getServerUrl();
+  assert.equal(manager.getState(), 'RUNNING');
+  const html = await fetch(base + '/', {signal:AbortSignal.timeout(10000)});
+  assert.equal(html.status, 200);
+  assert.match(await html.text(), /<html|<!doctype|<div id="root">/i);
+  const js = await fetch(base + '/__mangabar_enhancer.js', {signal:AbortSignal.timeout(10000)});
+  assert.equal(js.status, 200);
+  assert.match(await js.text(), /isExcludedFromScrubbing/);
+  const gql = await fetch(base + '/api/graphql', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({query:'{ mangas(condition: { inLibrary: true }) { nodes { id title } } }'}),
+    signal:AbortSignal.timeout(15000)});
+  assert.equal(gql.status, 200);
+  const result = await gql.json();
+  assert.ok(!result.errors?.length, JSON.stringify(result.errors));
+  assert.ok(Array.isArray(result.data?.mangas?.nodes));
+  return result.data.mangas.nodes;
+}
+async function run() {
+  assert.equal(createHash('sha256').update(fs.readFileSync(releaseJar)).digest('hex'),
+    'af9feb20af9d7ebe9e30769e6c6ebc7fc7ab1c447388d42e0280b1da5fe07bfd');
+  const baselineRoot = path.join(tmp, 'old-extension');
+  const candidateRoot = path.join(tmp, 'new-extension');
+  for (const dir of [baselineRoot, candidateRoot]) {
+    fs.mkdirSync(path.join(dir,'bin'), {recursive:true});
+    fs.cpSync(path.join(root,'media'), path.join(dir,'media'), {recursive:true});
+  }
+  // Reuse the exact published JAR and baseline's shipped hotfix classes, if any.
+  fs.copyFileSync(releaseJar, path.join(baselineRoot,'bin','mangabar-server.jar'));
+  const oldClasses = path.join(releaseFiles, 'extension', 'bin', 'classes');
+  if (fs.existsSync(oldClasses)) fs.cpSync(oldClasses, path.join(baselineRoot,'bin','classes'), {recursive:true});
+  console.log('Baseline release contains hotfix classes:', fs.existsSync(oldClasses));
+  // Candidate fresh setup will download through its actual pinned installer.
+  const Old = loadManager(baseline, 'baseline');
+  const New = loadManager(root, 'candidate');
+  settings.serverPort = await getPort();
+  let manager;
+  try {
+    manager = new Old({extensionPath:baselineRoot});
+    assert.ok(await manager.startServer(), 'Baseline startup failed');
+    const expected = await check(manager);
+    await manager.stopServer();
+    assert.equal(manager.getState(), 'STOPPED');
+    const marker = path.join(downloads,'upgrade-test-marker.txt');
+    fs.writeFileSync(marker,'preserve me');
+    manager = new New({extensionPath:candidateRoot});
+    assert.ok(await manager.startServer(), 'Candidate startup failed');
+    assert.deepEqual(await check(manager), expected);
+    assert.equal(fs.readFileSync(marker,'utf8'),'preserve me');
+    assert.ok(fs.existsSync(path.join(candidateRoot,'bin','mangabar-server.jar')), 'Fresh install did not download the engine');
+    const before = prompts;
+    assert.ok(await manager.restartServer(), 'Candidate restart failed');
+    assert.deepEqual(await check(manager), expected);
+    assert.equal(prompts,before,'Restart asked to download the engine again');
+    assert.equal(fs.readFileSync(marker,'utf8'),'preserve me');
+    await manager.stopServer();
+    manager = new Old({extensionPath:baselineRoot});
+    assert.ok(await manager.startServer(), 'Baseline rollback startup failed');
+    assert.deepEqual(await check(manager), expected);
+    assert.equal(fs.readFileSync(marker,'utf8'),'preserve me');
+    console.log('PASS: baseline, fresh candidate, candidate restart, rollback, proxy, library query and data marker.');
+  } finally {
+    if (manager) await manager.stopServer();
+  }
+}
+run().then(()=>{fs.rmSync(tmp,{recursive:true,force:true}); process.exit(0);},e=>{console.error(e);process.exit(1);});
