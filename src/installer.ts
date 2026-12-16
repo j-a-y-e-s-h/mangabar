@@ -3,6 +3,8 @@ import * as path from 'path';
 import * as https from 'https';
 import * as http from 'http';
 import * as child_process from 'child_process';
+import { createHash, randomUUID } from 'crypto';
+import { pipeline } from 'stream/promises';
 import { URL } from 'url';
 
 import * as os from 'os';
@@ -10,6 +12,10 @@ import * as os from 'os';
 export const SERVER_VERSION = 'v2.4.2366';
 export const RELEASE_TAG = 'v0.2.4';
 export const JAR_FILENAME = 'mangabar-server.jar';
+// Published release asset digests; the upstream and MangaBar server assets match.
+export const SERVER_SHA256 = 'af9feb20af9d7ebe9e30769e6c6ebc7fc7ab1c447388d42e0280b1da5fe07bfd';
+export const SERVER_BYTES = 182952426;
+const JRE21_SHA256 = 'd35f31e712f0fcf6ac5a093edc90204fbff22f720ba3950bd09d331d5e621636';
 export const DEFAULT_SERVER_DOWNLOAD_URL = `https://github.com/j-a-y-e-s-h/mangabar/releases/download/${RELEASE_TAG}/mangabar-server.jar`;
 export const FALLBACK_SERVER_DOWNLOAD_URL = `https://github.com/Suwayomi/Suwayomi-Server/releases/download/${SERVER_VERSION}/Suwayomi-Server-${SERVER_VERSION}.jar`;
 export const ADOPTIUM_JRE21_URL =
@@ -21,6 +27,8 @@ export function getInstalledExtensionDirs(): string[] {
     path.join(os.homedir(), '.antigravity', 'extensions'),
     path.join(os.homedir(), '.vscode', 'extensions'),
     path.join(os.homedir(), '.cursor', 'extensions'),
+    path.join(os.homedir(), '.windsurf', 'extensions'),
+    path.join(os.homedir(), '.vscode-oss', 'extensions'),
   ];
   const results: string[] = [];
   for (const base of extensionBases) {
@@ -28,7 +36,7 @@ export function getInstalledExtensionDirs(): string[] {
       try {
         const items = fs.readdirSync(base);
         for (const item of items) {
-          if (item.toLowerCase().includes('mangabar')) {
+          if (/^j-a-y-e-s-h\.mangabar-\d+\.\d+\.\d+(?:-[a-z0-9-]+)?$/i.test(item)) {
             results.push(path.join(base, item));
           }
         }
@@ -48,80 +56,61 @@ export function getBinDirectory(extensionRoot: string): string {
   return binDir;
 }
 
-export function getServerJarPath(extensionRoot: string, workspaceRoot?: string): string {
-  const installedBinDirs = getInstalledExtensionDirs().map((d) => path.join(d, 'bin'));
-  const candidateDirs = [
-    path.join(extensionRoot, 'bin'),
-    workspaceRoot ? path.join(workspaceRoot, 'bin') : null,
-    path.join(os.homedir(), '.mangabar', 'bin'),
-    ...installedBinDirs,
-    path.join(os.homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4-universal', 'bin'),
-    path.join(os.homedir(), '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4', 'bin'),
-    path.join(os.homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0-universal', 'bin'),
-    path.join(os.homedir(), '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0', 'bin'),
-    path.join(os.homedir(), 'Desktop', 'PROS', 'IDE Mihon', 'bin'),
-  ].filter(Boolean) as string[];
-
-  // 1. Check if mangabar-server.jar exists in any candidate dir
-  for (const dir of candidateDirs) {
-    const jar = path.join(dir, JAR_FILENAME);
-    if (fs.existsSync(jar) && fs.statSync(jar).size > 150 * 1024 * 1024) {
-      return jar;
+// Read bounded chunks rather than allocating the entire runtime binary in memory.
+export function verifyFileSha256(filename: string, expected: string): boolean {
+  let fd: number | undefined;
+  try {
+    if (!fs.statSync(filename).isFile()) return false;
+    fd = fs.openSync(filename, 'r');
+    const hash = createHash('sha256');
+    const buf = Buffer.allocUnsafe(1024 * 1024);
+    let bytes: number;
+    while ((bytes = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+      hash.update(buf.subarray(0, bytes));
     }
+    return hash.digest('hex') === expected.toLowerCase();
+  } catch {
+    return false;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
   }
-
-  // 2. Check if any valid server engine jar exists and rename to mangabar-server.jar
-  for (const dir of candidateDirs) {
-    if (!fs.existsSync(dir)) continue;
-    for (const file of fs.readdirSync(dir)) {
-      if (file.endsWith('.jar') && file !== JAR_FILENAME) {
-        const fullPath = path.join(dir, file);
-        if (fs.statSync(fullPath).size > 150 * 1024 * 1024) {
-          const preferred = path.join(dir, JAR_FILENAME);
-          try {
-            fs.copyFileSync(fullPath, preferred);
-            return preferred;
-          } catch {
-            return fullPath;
-          }
-        }
-      }
-    }
-  }
-
-  return path.join(extensionRoot, 'bin', JAR_FILENAME);
 }
 
-export function getPatchedClassesDir(extensionRoot: string, workspaceRoot?: string): string | null {
-  const installedClassDirs = getInstalledExtensionDirs().map((d) => path.join(d, 'bin', 'classes'));
-  const candidateDirs = [
-    path.join(extensionRoot, 'bin', 'classes'),
-    workspaceRoot ? path.join(workspaceRoot, 'bin', 'classes') : null,
-    path.join(os.homedir(), '.mangabar', 'bin', 'classes'),
-    ...installedClassDirs,
-    path.join(os.homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4-universal', 'bin', 'classes'),
-    path.join(os.homedir(), '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4', 'bin', 'classes'),
-    path.join(os.homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0-universal', 'bin', 'classes'),
-    path.join(os.homedir(), '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0', 'bin', 'classes'),
-    path.join(os.homedir(), 'Desktop', 'PROS', 'IDE Mihon', 'bin', 'classes'),
-  ].filter(Boolean) as string[];
-
-  for (const dir of candidateDirs) {
-    const mainClass = path.join(dir, 'suwayomi', 'tachidesk', 'MainKt.class');
-    if (fs.existsSync(mainClass)) {
-      return dir;
-    }
-  }
-  return null;
-}
-
-export function isServerJarInstalled(extensionRoot: string, workspaceRoot?: string): boolean {
-  const jarPath = getServerJarPath(extensionRoot, workspaceRoot);
-  if (!fs.existsSync(jarPath)) {
+export function verifyServerJar(filename: string): boolean {
+  try {
+    return fs.statSync(filename).size === SERVER_BYTES &&
+      verifyFileSha256(filename, SERVER_SHA256);
+  } catch {
     return false;
   }
-  const stat = fs.statSync(jarPath);
-  return stat.size > 150 * 1024 * 1024;
+}
+
+function trustedBinDirectories(extensionRoot: string): string[] {
+  return Array.from(new Set([
+    path.join(extensionRoot, 'bin'),
+    path.join(os.homedir(), '.mangabar', 'bin'),
+    ...getInstalledExtensionDirs().map((d) => path.join(d, 'bin')),
+  ]));
+}
+
+function findVerifiedServerJar(extensionRoot: string): string | undefined {
+  return trustedBinDirectories(extensionRoot)
+    .map((dir) => path.join(dir, JAR_FILENAME))
+    .find(verifyServerJar);
+}
+
+export function getServerJarPath(extensionRoot: string, _workspaceRoot?: string): string {
+  return findVerifiedServerJar(extensionRoot) || path.join(extensionRoot, 'bin', JAR_FILENAME);
+}
+
+export function getPatchedClassesDir(extensionRoot: string, _workspaceRoot?: string): string | null {
+  // Only classes shipped with this extension may override the verified engine.
+  const dir = path.join(extensionRoot, 'bin', 'classes');
+  return fs.existsSync(path.join(dir, 'suwayomi', 'tachidesk', 'MainKt.class')) ? dir : null;
+}
+
+export function isServerJarInstalled(extensionRoot: string, _workspaceRoot?: string): boolean {
+  return findVerifiedServerJar(extensionRoot) !== undefined;
 }
 
 const shortPathCache = new Map<string, string>();
@@ -186,7 +175,7 @@ export function autoMigrateJreFolder(extensionRoot: string, workspaceRoot?: stri
 }
 
 export function findLocalJreExecutable(extensionRoot: string, workspaceRoot?: string): string | null {
-  autoMigrateJreFolder(extensionRoot, workspaceRoot);
+  autoMigrateJreFolder(extensionRoot);
 
   const exeName = process.platform === 'win32' ? 'java.exe' : 'java';
   const candidates = [
@@ -195,22 +184,12 @@ export function findLocalJreExecutable(extensionRoot: string, workspaceRoot?: st
     path.join(extensionRoot, 'bin', 'jre', 'bin', exeName),
     path.join(extensionRoot, 'jre', 'bin', exeName),
   ];
-  if (workspaceRoot) {
-    candidates.push(path.join(workspaceRoot, 'bin', 'jre21', 'bin', exeName));
-    candidates.push(path.join(workspaceRoot, 'jre21', 'bin', exeName));
-    candidates.push(path.join(workspaceRoot, 'bin', 'jre', 'bin', exeName));
-    candidates.push(path.join(workspaceRoot, 'jre', 'bin', exeName));
-  }
+  // Never discover a Java executable from the current project's files.
   candidates.push(path.join(os.homedir(), '.mangabar', 'bin', 'jre21', 'bin', exeName));
   for (const extDir of getInstalledExtensionDirs()) {
     candidates.push(path.join(extDir, 'bin', 'jre21', 'bin', exeName));
     candidates.push(path.join(extDir, 'jre21', 'bin', exeName));
   }
-  candidates.push(path.join(os.homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4-universal', 'bin', 'jre21', 'bin', exeName));
-  candidates.push(path.join(os.homedir(), '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4', 'bin', 'jre21', 'bin', exeName));
-  candidates.push(path.join(os.homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0-universal', 'bin', 'jre21', 'bin', exeName));
-  candidates.push(path.join(os.homedir(), '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0', 'bin', 'jre21', 'bin', exeName));
-  candidates.push(path.join(os.homedir(), 'Desktop', 'PROS', 'IDE Mihon', 'bin', 'jre21', 'bin', exeName));
 
   for (const cand of candidates) {
     if (fs.existsSync(cand)) {
@@ -268,7 +247,7 @@ export async function resolveJavaExecutable(
         const totMB = (total / (1024 * 1024)).toFixed(1);
         onProgress(percent, downMB, totMB);
       }
-    });
+    }, JRE21_SHA256);
 
     // Extract zip via PowerShell
     child_process.execSync(
@@ -296,16 +275,17 @@ export async function resolveJavaExecutable(
     }
   }
 
-  // Fallback to system java command
-  return 'java';
+  throw new Error('Java 21 or newer is required. Install it and retry setup.');
 }
 
 export async function downloadFileWithRedirects(
   targetUrl: string,
   destPath: string,
-  onProgress?: (downloadedBytes: number, totalBytes: number) => void
+  onProgress?: (downloadedBytes: number, totalBytes: number) => void,
+  expectedSha256?: string
 ): Promise<void> {
-  const tempPath = `${destPath}.tmp`;
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  const tempPath = `${destPath}.${randomUUID()}.tmp`;
   if (fs.existsSync(tempPath)) {
     try {
       fs.unlinkSync(tempPath);
@@ -354,33 +334,18 @@ export async function downloadFileWithRedirects(
             }
           });
 
-          res.pipe(fileStream);
-
-          fileStream.on('finish', () => {
-            fileStream.close((err) => {
-              if (err) {
-                return reject(err);
-              }
-              try {
-                if (fs.existsSync(destPath)) {
-                  fs.unlinkSync(destPath);
-                }
-                fs.renameSync(tempPath, destPath);
-                resolve();
-              } catch (renameErr) {
-                reject(renameErr);
-              }
-            });
-          });
-
-          fileStream.on('error', (err) => {
-            try {
-              if (fs.existsSync(tempPath)) {
-                fs.unlinkSync(tempPath);
-              }
-            } catch {
-              // ignore
+          pipeline(res, fileStream).then(() => {
+            if (totalBytes > 0 && downloadedBytes !== totalBytes) {
+              throw new Error('Incomplete download.');
             }
+            if (expectedSha256 && !verifyFileSha256(tempPath, expectedSha256)) {
+              throw new Error('Download integrity verification failed (SHA-256 mismatch).');
+            }
+            // Do not replace a cached file until the download has passed validation.
+            fs.renameSync(tempPath, destPath);
+            resolve();
+          }).catch((err) => {
+            try { fs.rmSync(tempPath, { force: true }); } catch {}
             reject(err);
           });
         }
@@ -408,11 +373,9 @@ export async function ensureServerJar(
   onProgress?: (percent: number, downloadedMB: string, totalMB: string) => void,
   customDownloadUrl?: string
 ): Promise<string> {
-  const jarPath = getServerJarPath(extensionRoot, workspaceRoot);
-
-  if (isServerJarInstalled(extensionRoot, workspaceRoot)) {
-    return jarPath;
-  }
+  const existing = findVerifiedServerJar(extensionRoot);
+  if (existing) return existing;
+  const jarPath = path.join(getBinDirectory(extensionRoot), JAR_FILENAME);
 
   const downloadUrl = customDownloadUrl || DEFAULT_SERVER_DOWNLOAD_URL;
 
@@ -424,7 +387,7 @@ export async function ensureServerJar(
         const totalMB = (total / (1024 * 1024)).toFixed(1);
         onProgress(percent, downloadedMB, totalMB);
       }
-    });
+    }, SERVER_SHA256);
   } catch (err: any) {
     if (!customDownloadUrl && downloadUrl !== FALLBACK_SERVER_DOWNLOAD_URL) {
       // Fallback to upstream release asset if GitHub repo release is pending
@@ -435,11 +398,12 @@ export async function ensureServerJar(
           const totalMB = (total / (1024 * 1024)).toFixed(1);
           onProgress(percent, downloadedMB, totalMB);
         }
-      });
+      }, SERVER_SHA256);
     } else {
       throw err;
     }
   }
 
+  if (!verifyServerJar(jarPath)) throw new Error('Server engine integrity verification failed.');
   return jarPath;
 }

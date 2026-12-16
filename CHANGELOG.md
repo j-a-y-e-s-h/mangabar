@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- Verify server engine downloads and cached server binaries against the published SHA-256 digest.
+- Verify the downloaded Windows Java archive before extraction; require Java 21 or newer.
+- Limit automatic runtime discovery to trusted extension and user storage locations.
+- Correct the first-time server download size notice.
+
 ## [0.2.4] - 2026-10-15
 
 ### Changed

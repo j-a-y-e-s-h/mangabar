@@ -8,6 +8,7 @@ import * as fs from 'fs';
 import { ConfigManager } from './configManager';
 import {
   getServerJarPath,
+  verifyServerJar,
   getPatchedClassesDir,
   isServerJarInstalled,
   ensureServerJar,
@@ -1002,7 +1003,7 @@ export class ServerManager {
     this.setStartupProgress(2, 'Verifying Server Engine', 'Checking server JAR binary...', 20);
     if (!isServerJarInstalled(extensionRoot, workspaceRoot)) {
       const choice = await vscode.window.showInformationMessage(
-        'MangaBar requires the server engine binary (~60 MB). Would you like to automatically download it, or connect to an existing server?',
+        'MangaBar requires the server engine binary (approximately 183 MB / 175 MiB). Would you like to automatically download it, or connect to an existing server?',
         { modal: true },
         'Download & Setup',
         'Use Custom Server URL',
@@ -1100,9 +1101,19 @@ export class ServerManager {
       if (isNet) {
         this.lastErrorDetail = 'Internet connection required to download Java 21 runtime. Please connect to Wi-Fi/Internet and click Retry Launch.';
       }
+      this.setState('ERROR');
+      this.lastErrorDetail = this.lastErrorDetail || 'Java 21 or newer is required. Install it and retry setup.';
+      vscode.window.showErrorMessage(this.lastErrorDetail);
+      return false;
     }
 
     const rawJarPath = getServerJarPath(extensionRoot, workspaceRoot);
+    if (!verifyServerJar(rawJarPath)) {
+      this.setState('ERROR');
+      this.lastErrorDetail = 'Server engine integrity verification failed. Retry setup to download a verified copy.';
+      vscode.window.showErrorMessage(this.lastErrorDetail);
+      return false;
+    }
     const jarPath = toSafePath(rawJarPath);
 
     // Prepare data directory and config
