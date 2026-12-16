@@ -105,8 +105,30 @@ async function run() {
     const newJar = path.join(candidateRoot,'bin','mangabar-server-v2.4.2373.jar');
     assert.equal(createHash('sha256').update(fs.readFileSync(newJar)).digest('hex'), 'dd05d523cc785b7acf90c9feac0bc84c53d5fb3af5ab2a33653646e2076e5217');
     assert.equal(createHash('sha256').update(fs.readFileSync(path.join(candidateRoot,'bin','mangabar-server.jar'))).digest('hex'), 'af9feb20af9d7ebe9e30769e6c6ebc7fc7ab1c447388d42e0280b1da5fe07bfd');
-    const about = await fetch(manager.getServerUrl() + '/api/v1/system/about').then(r=>r.text());
-    assert.match(about, /2\.4\.2373/);
+    const gqlVersion = await fetch(manager.getServerUrl() + '/api/graphql', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({query: '{ aboutServer { version } extensionStores { nodes { indexUrl name } } }'}),
+      signal: AbortSignal.timeout(15000),
+    });
+    assert.equal(gqlVersion.status, 200);
+    const info = await gqlVersion.json();
+    assert.ok(!info.errors?.length, JSON.stringify(info.errors));
+    assert.equal(info.data.aboutServer.version.replace(/^v/, ''), '2.4.2373');
+    // Store synchronization is asynchronous; require the actual migrated source to load.
+    let stores = info.data.extensionStores.nodes;
+    for (let attempt = 0; attempt < 30 && !stores.some(s => s.indexUrl.includes('keiyoushi/extensions') && s.indexUrl.endsWith('/index.pb')); attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      const res = await fetch(manager.getServerUrl() + '/api/graphql', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({query:'{ extensionStores { nodes { indexUrl name } } }'}),
+        signal: AbortSignal.timeout(10000),
+      });
+      const data = await res.json();
+      assert.ok(!data.errors?.length, JSON.stringify(data.errors));
+      stores = data.data.extensionStores.nodes;
+    }
+    assert.ok(stores.some(s => s.indexUrl.includes('keiyoushi/extensions') && s.indexUrl.endsWith('/index.pb')), 'Updated source store did not load');
+    console.log('PASS: backend version and migrated extension store', stores.map(s => s.name));
     const before = prompts;
     assert.ok(await manager.restartServer(), 'Candidate restart failed');
     assert.deepEqual(await check(manager), expected);

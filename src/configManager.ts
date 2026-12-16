@@ -57,10 +57,8 @@ export class ConfigManager {
 
   public getExtensionRepoUrl(): string {
     const config = this.getConfig();
-    return config.get<string>(
-      'extensionRepo',
-      'https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json'
-    );
+    const url = config.get<string>('extensionRepo', 'https://github.com/keiyoushi/extensions/raw/repo/index.pb');
+    return url === 'https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json' ? 'https://github.com/keiyoushi/extensions/raw/repo/index.pb' : url;
   }
 
   public getServerDownloadUrl(): string | undefined {
@@ -177,7 +175,8 @@ export class ConfigManager {
     const safeDataDir = dataDir.replace(/\\/g, '/');
     const safeDownloadDir = downloadDir.replace(/\\/g, '/');
 
-    const lines = confContent ? confContent.split('\n') : [];
+    // Migrate only the obsolete built-in source URL; retain all other user stores.
+    const lines = confContent ? confContent.replaceAll('https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json', 'https://github.com/keiyoushi/extensions/raw/repo/index.pb').split('\n') : [];
     const keysToSet: Record<string, string> = {
       'server.port': `${port}`,
       'server.ip': '"127.0.0.1"',
@@ -202,6 +201,20 @@ export class ConfigManager {
 
       for (const key of Object.keys(keysToSet)) {
         if (trimmed.startsWith(`${key} =`) || trimmed.startsWith(`${key}=`)) {
+          if (key === 'server.extensionStores') {
+            // Preserve the complete existing HOCON array, including custom stores.
+            newLines.push(line);
+            if (trimmed.includes('[') && !trimmed.includes(']')) {
+              while (i + 1 < lines.length) {
+                const continuation = lines[++i];
+                newLines.push(continuation);
+                if (continuation.includes(']')) break;
+              }
+            }
+            seenKeys.add(key);
+            handled = true;
+            break;
+          }
           newLines.push(`${key} = ${keysToSet[key]}`);
           seenKeys.add(key);
           handled = true;
@@ -209,20 +222,7 @@ export class ConfigManager {
           const opensArray = trimmed.includes('[') && !trimmed.includes(']');
           const opensObject = trimmed.includes('{') && !trimmed.includes('}');
 
-          if (key === 'server.extensionStores') {
-            // Consume any dangling multi-line array URLs or closing brackets from previous rewrites
-            while (i + 1 < lines.length) {
-              const nextTrimmed = lines[i + 1].trim();
-              if (nextTrimmed.startsWith('"') || nextTrimmed.startsWith('http') || nextTrimmed.startsWith(']') || nextTrimmed === ']') {
-                i++;
-                if (nextTrimmed.includes(']')) {
-                  break;
-                }
-              } else {
-                break;
-              }
-            }
-          } else if (opensArray) {
+          if (opensArray) {
             while (i + 1 < lines.length) {
               i++;
               if (lines[i].includes(']')) break;

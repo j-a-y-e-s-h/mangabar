@@ -704,6 +704,20 @@ export class ServerManager {
   /**
    * Tests if MangaBar server's HTTP or GraphQL API is already alive and responding on a port.
    */
+  public async getBackendVersion(port: number): Promise<string | null> {
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/api/graphql`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: '{ aboutServer { version } }' }),
+        signal: AbortSignal.timeout(3000),
+      });
+      if (!response.ok) return null;
+      const result = await response.json() as { data?: { aboutServer?: { version?: string } }; errors?: unknown[] };
+      return result.errors?.length ? null : result.data?.aboutServer?.version ?? null;
+    } catch { return null; }
+  }
+
   public async isServerHealthy(port: number): Promise<boolean> {
     const endpoints = ['/', '/api/graphql', '/api/v1'];
     for (const ep of endpoints) {
@@ -967,8 +981,8 @@ export class ServerManager {
     const alreadyHealthy = await this.isServerHealthy(this.currentPort);
     if (alreadyHealthy) {
       // An already running server may belong to the previous version. Do not kill it or silently reuse it.
-      const about = await fetch(`http://127.0.0.1:${this.currentPort}/api/v1/system/about`, { signal: AbortSignal.timeout(3000) }).then(r => r.ok ? r.text() : '').catch(() => '');
-      if (!about.includes(SERVER_VERSION.slice(1))) {
+      const version = await this.getBackendVersion(this.currentPort);
+      if (version?.replace(/^v/, '') !== SERVER_VERSION.slice(1)) {
         this.setState('ERROR');
         this.lastErrorDetail = 'Another or older server is already running. Stop it in the previous MangaBar installation, then retry, or configure a custom server URL.';
         vscode.window.showErrorMessage(this.lastErrorDetail);
@@ -1346,24 +1360,9 @@ export class ServerManager {
         // continue polling
       }
 
-      // 2. Fallback check: If after 45s the static route hasn't mounted, check if core API is alive
-      if (elapsed >= 45) {
-        try {
-          const isApiUp = await new Promise<boolean>((resolve) => {
-            const req = http.get(`${rawUrl}/api/v1/system/about`, { timeout: 1500 }, (res) => {
-              res.resume();
-              resolve(res.statusCode === 200);
-            });
-            req.on('error', () => resolve(false));
-            req.on('timeout', () => {
-              req.destroy();
-              resolve(false);
-            });
-          });
-          if (isApiUp) {
-            return true;
-          }
-        } catch {}
+      // 2. Fallback: check the actual pinned engine through its supported GraphQL API.
+      if (elapsed >= 45 && (await this.getBackendVersion(this.currentPort))?.replace(/^v/, '') === SERVER_VERSION.slice(1)) {
+        return true;
       }
 
       await new Promise((r) => setTimeout(r, 1000));

@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Verify the downloaded Windows Java archive before extraction; require Java 21 or newer.
 - Limit automatic runtime discovery to trusted extension and user storage locations.
 - Correct the first-time server download size notice.
+- Use the supported GraphQL engine version query and migrate the obsolete built-in source repository URL while preserving custom stores.
 
 ## [0.2.4] - 2026-10-15
 

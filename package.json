@@ -240,7 +240,7 @@
         },
         "mangabar.extensionRepo": {
           "type": "string",
-          "default": "https://raw.githubusercontent.com/keiyoushi/extensions/repo/index.min.json",
+          "default": "https://github.com/keiyoushi/extensions/raw/repo/index.pb",
           "description": "Extension repository URL for manga sources"
         },
         "mangabar.serverDownloadUrl": {
