@@ -9,6 +9,7 @@ import { ConfigManager } from './configManager';
 import {
   getServerJarPath,
   verifyServerJar,
+  SERVER_VERSION,
   getPatchedClassesDir,
   isServerJarInstalled,
   ensureServerJar,
@@ -965,6 +966,14 @@ export class ServerManager {
     // STEP 1: Check if an active server is already running on the configured port
     const alreadyHealthy = await this.isServerHealthy(this.currentPort);
     if (alreadyHealthy) {
+      // An already running server may belong to the previous version. Do not kill it or silently reuse it.
+      const about = await fetch(`http://127.0.0.1:${this.currentPort}/api/v1/system/about`, { signal: AbortSignal.timeout(3000) }).then(r => r.ok ? r.text() : '').catch(() => '');
+      if (!about.includes(SERVER_VERSION.slice(1))) {
+        this.setState('ERROR');
+        this.lastErrorDetail = 'Another or older server is already running. Stop it in the previous MangaBar installation, then retry, or configure a custom server URL.';
+        vscode.window.showErrorMessage(this.lastErrorDetail);
+        return false;
+      }
       this.outputChannel.appendLine(
         `[MangaBar] Found existing active MangaBar server on port ${this.currentPort}. Connecting directly.`
       );
@@ -1102,7 +1111,7 @@ export class ServerManager {
         this.lastErrorDetail = 'Internet connection required to download Java 21 runtime. Please connect to Wi-Fi/Internet and click Retry Launch.';
       }
       this.setState('ERROR');
-      this.lastErrorDetail = this.lastErrorDetail || 'Java 21 or newer is required. Install it and retry setup.';
+      this.lastErrorDetail = this.lastErrorDetail || 'A patched Java runtime is required (Java 21.0.13.1+ or Java 25+). Install it and retry setup.';
       vscode.window.showErrorMessage(this.lastErrorDetail);
       return false;
     }

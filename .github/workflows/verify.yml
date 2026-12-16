@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [release-readiness-0.2.5]
+    branches: [release-readiness-0.2.5, backend-upgrade-2.4.2373]
 permissions:
   contents: read
 jobs:

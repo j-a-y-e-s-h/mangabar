@@ -82,8 +82,9 @@ async function run() {
   const oldClasses = path.join(releaseFiles, 'extension', 'bin', 'classes');
   if (fs.existsSync(oldClasses)) fs.cpSync(oldClasses, path.join(baselineRoot,'bin','classes'), {recursive:true});
   assert.ok(fs.existsSync(oldClasses), 'Published baseline hotfix classes missing');
+  // Deliberately leave a stale binary and old hotfix classes in the candidate to prove they are not used.
+  fs.copyFileSync(releaseJar, path.join(candidateRoot,'bin','mangabar-server.jar'));
   fs.cpSync(oldClasses, path.join(candidateRoot,'bin','classes'), {recursive:true});
-  console.log('Preserving published hotfix classes in candidate, as in the test package.');
   // Candidate fresh setup will download through its actual pinned installer.
   const Old = loadManager(baseline, 'baseline');
   const New = loadManager(root, 'candidate');
@@ -101,7 +102,11 @@ async function run() {
     assert.ok(await manager.startServer(), 'Candidate startup failed');
     assert.deepEqual(await check(manager), expected);
     assert.equal(fs.readFileSync(marker,'utf8'),'preserve me');
-    assert.ok(fs.existsSync(path.join(candidateRoot,'bin','mangabar-server.jar')), 'Fresh install did not download the engine');
+    const newJar = path.join(candidateRoot,'bin','mangabar-server-v2.4.2373.jar');
+    assert.equal(createHash('sha256').update(fs.readFileSync(newJar)).digest('hex'), 'dd05d523cc785b7acf90c9feac0bc84c53d5fb3af5ab2a33653646e2076e5217');
+    assert.equal(createHash('sha256').update(fs.readFileSync(path.join(candidateRoot,'bin','mangabar-server.jar'))).digest('hex'), 'af9feb20af9d7ebe9e30769e6c6ebc7fc7ab1c447388d42e0280b1da5fe07bfd');
+    const about = await fetch(manager.getServerUrl() + '/api/v1/system/about').then(r=>r.text());
+    assert.match(about, /2\.4\.2373/);
     const before = prompts;
     assert.ok(await manager.restartServer(), 'Candidate restart failed');
     assert.deepEqual(await check(manager), expected);

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import { verifyFileSha256, verifyServerJar, getServerJarPath, getPatchedClassesDir, downloadFileWithRedirects, SERVER_BYTES } from '../src/installer.ts';
+import { verifyFileSha256, verifyServerJar, getServerJarPath, getPatchedClassesDir, downloadFileWithRedirects, SERVER_BYTES, isSupportedJavaVersion, JAR_FILENAME } from '../src/installer.ts';
 
 test('checks bytes, not filename or size', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'mangabar-test-'));
@@ -59,4 +59,12 @@ test('verified download replaces cache only on matching digest', async () => {
     await new Promise(resolve => server.close(resolve));
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('new engine does not overwrite legacy cache and requires patched Java', () => {
+  assert.equal(JAR_FILENAME, 'mangabar-server-v2.4.2373.jar');
+  assert.equal(isSupportedJavaVersion('openjdk version "21.0.12.1"'), false);
+  assert.equal(isSupportedJavaVersion('openjdk version "21.0.13.1"'), true);
+  assert.equal(isSupportedJavaVersion('openjdk version "25.0.5"'), true);
+  assert.equal(isSupportedJavaVersion('java version "17.0.16"'), false);
 });

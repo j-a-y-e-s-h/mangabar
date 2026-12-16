@@ -246,7 +246,7 @@
         "mangabar.serverDownloadUrl": {
           "type": "string",
           "default": "",
-          "description": "Custom URL or mirror to download the MangaBar Server Engine binary"
+          "description": "Optional mirror of the exact pinned Suwayomi server binary (verified by SHA-256). For another server version, use a custom running server URL."
         },
         "mangabar.idleSleepTimeout": {
           "type": "number",

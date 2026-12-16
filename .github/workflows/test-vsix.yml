@@ -14,42 +14,24 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - name: Preserve the previously shipped engine hotfix classes
-        run: |
-          curl --fail --location --retry 2 -o "$RUNNER_TEMP/baseline.vsix" https://github.com/j-a-y-e-s-h/mangabar/releases/download/v0.2.4/mangabar-0.2.4.vsix
-          echo "6dd6ece225626ac09ddec9b9ec8f74643327a06d330a281dbc865c4e27fb56a2  $RUNNER_TEMP/baseline.vsix" | sha256sum -c -
-          python - <<'PY'
-          import os, pathlib, zipfile
-          prefix = "extension/bin/classes/"
-          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"]) / "baseline.vsix") as z:
-              files = [i for i in z.infolist() if i.filename.startswith(prefix) and not i.is_dir()]
-              assert files, "Missing published engine classes"
-              for item in files:
-                  rel = pathlib.PurePosixPath(item.filename.removeprefix("extension/"))
-                  assert ".." not in rel.parts
-                  target = pathlib.Path(*rel.parts)
-                  target.parent.mkdir(parents=True, exist_ok=True)
-                  target.write_bytes(z.read(item))
-          PY
       - name: Build candidate only (no publishing)
         run: |
           npm version 0.2.5 --no-git-tag-version --ignore-scripts
           node esbuild.js
           npx --yes @vscode/vsce package --no-dependencies
           python - <<'PY'
-          import os, pathlib, zipfile, json, hashlib
+          import pathlib, zipfile, json, hashlib
           path = pathlib.Path("mangabar-0.2.5.vsix")
-          with zipfile.ZipFile(path) as z, zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"]) / "baseline.vsix") as old:
+          with zipfile.ZipFile(path) as z:
               assert json.loads(z.read("extension/package.json"))["version"] == "0.2.5"
               assert "extension/dist/extension.js" in z.namelist()
-              classes = [n for n in old.namelist() if n.startswith("extension/bin/classes/") and not n.endswith("/")]
-              assert classes and all(z.read(n) == old.read(n) for n in classes)
+              assert not any(n.startswith("extension/bin/classes/") for n in z.namelist())
               assert not any(n.startswith("extension/data/") for n in z.namelist())
           pathlib.Path("SHA256SUMS.txt").write_text(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name + "\n")
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: mangabar-0.2.5-test-vsix
+          name: mangabar-0.2.5-suwayomi-2373-test-vsix
           path: |
             mangabar-0.2.5.vsix
             SHA256SUMS.txt

@@ -9,17 +9,16 @@ import { URL } from 'url';
 
 import * as os from 'os';
 
-export const SERVER_VERSION = 'v2.4.2366';
-export const RELEASE_TAG = 'v0.2.4';
-export const JAR_FILENAME = 'mangabar-server.jar';
-// Published release asset digests; the upstream and MangaBar server assets match.
-export const SERVER_SHA256 = 'af9feb20af9d7ebe9e30769e6c6ebc7fc7ab1c447388d42e0280b1da5fe07bfd';
-export const SERVER_BYTES = 182952426;
-const JRE21_SHA256 = 'd35f31e712f0fcf6ac5a093edc90204fbff22f720ba3950bd09d331d5e621636';
-export const DEFAULT_SERVER_DOWNLOAD_URL = `https://github.com/j-a-y-e-s-h/mangabar/releases/download/${RELEASE_TAG}/mangabar-server.jar`;
-export const FALLBACK_SERVER_DOWNLOAD_URL = `https://github.com/Suwayomi/Suwayomi-Server/releases/download/${SERVER_VERSION}/Suwayomi-Server-${SERVER_VERSION}.jar`;
+export const SERVER_VERSION = 'v2.4.2373';
+// Keep older engine files intact for rollback. Download directly from upstream.
+export const JAR_FILENAME = `mangabar-server-${SERVER_VERSION}.jar`;
+// Published upstream release asset digest.
+export const SERVER_SHA256 = 'dd05d523cc785b7acf90c9feac0bc84c53d5fb3af5ab2a33653646e2076e5217';
+export const SERVER_BYTES = 182957524;
+const JRE21_SHA256 = 'e15ee1e54a5a3b38027a09cedfa87bc3348d7dd3ce50866dd3d9671d7fffc6c1';
+export const DEFAULT_SERVER_DOWNLOAD_URL = `https://github.com/Suwayomi/Suwayomi-Server/releases/download/${SERVER_VERSION}/Suwayomi-Server-${SERVER_VERSION}.jar`;
 export const ADOPTIUM_JRE21_URL =
-  'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.12.1%2B1/OpenJDK21U-jre_x64_windows_hotspot_21.0.12.1_1.zip';
+  'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.zip';
 
 export function getInstalledExtensionDirs(): string[] {
   const extensionBases = [
@@ -104,9 +103,9 @@ export function getServerJarPath(extensionRoot: string, _workspaceRoot?: string)
 }
 
 export function getPatchedClassesDir(extensionRoot: string, _workspaceRoot?: string): string | null {
-  // Only classes shipped with this extension may override the verified engine.
-  const dir = path.join(extensionRoot, 'bin', 'classes');
-  return fs.existsSync(path.join(dir, 'suwayomi', 'tachidesk', 'MainKt.class')) ? dir : null;
+  // Older engine bytecode overrides are not compatible by default with this release.
+  // Never load them over the security-patched upstream engine.
+  return null;
 }
 
 export function isServerJarInstalled(extensionRoot: string, _workspaceRoot?: string): boolean {
@@ -159,6 +158,22 @@ export function checkJavaVersion(javaExecutable: string): number | null {
   return null;
 }
 
+// Require the patched Java 21 update or a newer supported major release.
+// Keep external Java installations unchanged.
+export function isSupportedJavaVersion(output: string): boolean {
+  const m = output.match(/version "(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?/);
+  if (!m) return false;
+  const major = Number(m[1]), update = Number(m[3] || 0), patch = Number(m[4] || 0);
+  return major === 21 ? (update > 13 || (update === 13 && patch >= 1)) : major >= 25;
+}
+
+function hasSupportedJava(javaExecutable: string): boolean {
+  try {
+    const res = child_process.spawnSync(javaExecutable, ['-version'], { windowsHide: true, timeout: 10000 });
+    return res.status === 0 && isSupportedJavaVersion((res.stderr?.toString() || '') + (res.stdout?.toString() || ''));
+  } catch { return false; }
+}
+
 export function autoMigrateJreFolder(extensionRoot: string, workspaceRoot?: string): void {
   const dirs = [extensionRoot, workspaceRoot].filter(Boolean) as string[];
   for (const root of dirs) {
@@ -175,10 +190,9 @@ export function autoMigrateJreFolder(extensionRoot: string, workspaceRoot?: stri
 }
 
 export function findLocalJreExecutable(extensionRoot: string, workspaceRoot?: string): string | null {
-  autoMigrateJreFolder(extensionRoot);
-
   const exeName = process.platform === 'win32' ? 'java.exe' : 'java';
   const candidates = [
+    path.join(extensionRoot, 'bin', 'jre21-21.0.13.1', 'bin', exeName),
     path.join(extensionRoot, 'bin', 'jre21', 'bin', exeName),
     path.join(extensionRoot, 'jre21', 'bin', exeName),
     path.join(extensionRoot, 'bin', 'jre', 'bin', exeName),
@@ -193,8 +207,7 @@ export function findLocalJreExecutable(extensionRoot: string, workspaceRoot?: st
 
   for (const cand of candidates) {
     if (fs.existsSync(cand)) {
-      const ver = checkJavaVersion(cand);
-      if (ver && ver >= 21) {
+      if (hasSupportedJava(cand)) {
         return cand;
       }
     }
@@ -221,24 +234,23 @@ export async function resolveJavaExecutable(
       process.platform === 'win32' ? 'java.exe' : 'java'
     );
     if (fs.existsSync(javaHomeExe)) {
-      const ver = checkJavaVersion(javaHomeExe);
-      if (ver && ver >= 21) {
+      if (hasSupportedJava(javaHomeExe)) {
         return javaHomeExe;
       }
     }
   }
 
   // 3. Check system PATH 'java'
-  const sysVer = checkJavaVersion('java');
-  if (sysVer && sysVer >= 21) {
+  if (hasSupportedJava('java')) {
     return 'java';
   }
 
   // 4. If on Windows and Java 21 is missing, download portable Adoptium JRE 21 into extensionRoot/bin/jre21
   if (process.platform === 'win32') {
     const binDir = getBinDirectory(extensionRoot);
-    const zipPath = path.join(binDir, 'jre21.zip');
-    const jreTarget = path.join(binDir, 'jre21');
+    const zipPath = path.join(binDir, 'jre21-21.0.13.1.zip');
+    const jreTarget = path.join(binDir, 'jre21-21.0.13.1');
+    const staging = fs.mkdtempSync(path.join(binDir, 'jre-stage-'));
 
     await downloadFileWithRedirects(ADOPTIUM_JRE21_URL, zipPath, (downloaded, total) => {
       if (onProgress && total > 0) {
@@ -249,33 +261,28 @@ export async function resolveJavaExecutable(
       }
     }, JRE21_SHA256);
 
-    // Extract zip via PowerShell
-    child_process.execSync(
-      `powershell -NoProfile -Command "Expand-Archive -Path '${zipPath}' -DestinationPath '${binDir}' -Force"`,
-      { windowsHide: true }
-    );
-
-    // Locate extracted directory and rename to 'jre21'
-    const items = fs.readdirSync(binDir);
-    const extractedDir = items.find((i) => i.startsWith('jdk-21') || i.startsWith('jre-21'));
-    if (extractedDir) {
-      const srcPath = path.join(binDir, extractedDir);
+    try {
+      const escape = (value: string) => value.replace(/'/g, "''");
+      child_process.execFileSync('powershell', ['-NoProfile', '-Command',
+        `Expand-Archive -LiteralPath '${escape(zipPath)}' -DestinationPath '${escape(staging)}' -Force`],
+        { windowsHide: true });
+      const extractedDir = fs.readdirSync(staging).find(i => i.startsWith('jdk-21') || i.startsWith('jre-21'));
+      if (!extractedDir) throw new Error('Missing Java runtime in verified archive.');
+      const source = path.join(staging, extractedDir);
+      if (!hasSupportedJava(path.join(source, 'bin', 'java.exe'))) throw new Error('Downloaded Java version is not supported.');
       if (fs.existsSync(jreTarget)) {
-        fs.rmSync(jreTarget, { recursive: true, force: true });
+        if (hasSupportedJava(path.join(jreTarget, 'bin', 'java.exe'))) return path.join(jreTarget, 'bin', 'java.exe');
+        throw new Error('Existing versioned Java directory is invalid. Remove it manually and retry.');
       }
-      fs.renameSync(srcPath, jreTarget);
-    }
-    if (fs.existsSync(zipPath)) {
-      fs.unlinkSync(zipPath);
-    }
-
-    const jreExe = path.join(jreTarget, 'bin', 'java.exe');
-    if (fs.existsSync(jreExe)) {
-      return jreExe;
+      fs.renameSync(source, jreTarget);
+      return path.join(jreTarget, 'bin', 'java.exe');
+    } finally {
+      fs.rmSync(staging, { recursive: true, force: true });
+      fs.rmSync(zipPath, { force: true });
     }
   }
 
-  throw new Error('Java 21 or newer is required. Install it and retry setup.');
+  throw new Error('A patched Java runtime is required (Java 21.0.13.1 or later in the 21 series, or Java 25+). Install it and retry setup.');
 }
 
 export async function downloadFileWithRedirects(
@@ -379,30 +386,12 @@ export async function ensureServerJar(
 
   const downloadUrl = customDownloadUrl || DEFAULT_SERVER_DOWNLOAD_URL;
 
-  try {
-    await downloadFileWithRedirects(downloadUrl, jarPath, (downloaded, total) => {
-      if (onProgress && total > 0) {
-        const percent = Math.min(100, Math.round((downloaded / total) * 100));
-        const downloadedMB = (downloaded / (1024 * 1024)).toFixed(1);
-        const totalMB = (total / (1024 * 1024)).toFixed(1);
-        onProgress(percent, downloadedMB, totalMB);
-      }
-    }, SERVER_SHA256);
-  } catch (err: any) {
-    if (!customDownloadUrl && downloadUrl !== FALLBACK_SERVER_DOWNLOAD_URL) {
-      // Fallback to upstream release asset if GitHub repo release is pending
-      await downloadFileWithRedirects(FALLBACK_SERVER_DOWNLOAD_URL, jarPath, (downloaded, total) => {
-        if (onProgress && total > 0) {
-          const percent = Math.min(100, Math.round((downloaded / total) * 100));
-          const downloadedMB = (downloaded / (1024 * 1024)).toFixed(1);
-          const totalMB = (total / (1024 * 1024)).toFixed(1);
-          onProgress(percent, downloadedMB, totalMB);
-        }
-      }, SERVER_SHA256);
-    } else {
-      throw err;
+  await downloadFileWithRedirects(downloadUrl, jarPath, (downloaded, total) => {
+    if (onProgress && total > 0) {
+      const percent = Math.min(100, Math.round((downloaded / total) * 100));
+      onProgress(percent, (downloaded / 1048576).toFixed(1), (total / 1048576).toFixed(1));
     }
-  }
+  }, SERVER_SHA256);
 
   if (!verifyServerJar(jarPath)) throw new Error('Server engine integrity verification failed.');
   return jarPath;

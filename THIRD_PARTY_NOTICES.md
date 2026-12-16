@@ -1,0 +1,3 @@
+# Third-party components
+
+MangaBar is an IDE client built on Suwayomi-Server. The installer downloads the official, unmodified [Suwayomi-Server v2.4.2373 JAR](https://github.com/Suwayomi/Suwayomi-Server/releases/tag/v2.4.2373) directly from upstream. Suwayomi-Server is licensed under [MPL-2.0](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2373/LICENSE); the corresponding source is available at [the release tag](https://github.com/Suwayomi/Suwayomi-Server/tree/v2.4.2373). The upstream Java archive is distributed by Eclipse Adoptium with its own license notices. The application does not bundle the old engine hotfix class files with this version. MangaBar's own MIT license remains unchanged.

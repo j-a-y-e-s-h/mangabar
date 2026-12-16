@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Test upgrade to Suwayomi v2.4.2373 from the official upstream release; retain the prior engine file for rollback.
+- Stop loading older engine bytecode overrides on the new version and update the managed Java runtime.
+
 ### Fixed
 - Verify server engine downloads and cached server binaries against the published SHA-256 digest.
 - Verify the downloaded Windows Java archive before extraction; require Java 21 or newer.
