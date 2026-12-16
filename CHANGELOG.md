@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] — 0.2.5 release candidate
+## [0.2.5]
 
 ### Added
+- Expose Open in Browser in the IDE view toolbar and Command Palette.
 - MangaBar-managed stable release notifications and explicit pre-upgrade library/download snapshots.
 - Require automated verification, backend smoke tests and Windows resource comparison before publishing to extension stores.
 

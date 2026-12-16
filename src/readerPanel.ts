@@ -61,7 +61,7 @@ export class ReaderPanel {
             this.dispose();
             break;
           case 'openExternal':
-            vscode.env.openExternal(vscode.Uri.parse(this.serverManager.getServerUrl()));
+            await vscode.commands.executeCommand('mangabar.openWebBrowser');
             break;
           case 'startServer':
             await vscode.window.withProgress(
@@ -632,7 +632,7 @@ export class ReaderPanel {
 
     <div class="separator"></div>
 
-    <button class="nav-btn" title="Open in External Browser" onclick="openExternal()">
+    <button class="nav-btn" title="Open in Browser" aria-label="Open MangaBar in browser" onclick="openExternal()">
       <svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm6.9 7.5h-2.52a12.8 12.8 0 0 0-1.07-4.63A6.97 6.97 0 0 1 14.9 7.5zM8 1.07c.8 1.15 1.5 3.32 1.63 6.43H6.37C6.5 4.39 7.2 2.22 8 1.07zM4.69 2.87A12.8 12.8 0 0 0 3.62 7.5H1.1a6.97 6.97 0 0 1 3.59-4.63zM1.1 8.5h2.52c.2 1.68.58 3.3 1.07 4.63A6.97 6.97 0 0 1 1.1 8.5zm5.27 6.43C7.2 13.78 6.5 11.61 6.37 8.5h3.26c-.13 3.11-.83 5.28-1.63 6.43zm2.94-1.8c.49-1.33.87-2.95 1.07-4.63h2.52a6.97 6.97 0 0 1-3.59 4.63z"/></svg>
     </button>
   </div>

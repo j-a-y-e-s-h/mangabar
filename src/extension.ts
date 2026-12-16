@@ -202,9 +202,13 @@ export function activate(context: vscode.ExtensionContext) {
       );
     }),
 
-    vscode.commands.registerCommand('mangabar.openWebBrowser', () => {
+    vscode.commands.registerCommand('mangabar.openWebBrowser', async () => {
       if (!serverManager) return;
-      vscode.env.openExternal(vscode.Uri.parse(serverManager.getServerUrl()));
+      if (serverManager.getState() !== 'RUNNING') {
+        vscode.window.showInformationMessage('Start MangaBar before opening its reader in your browser.');
+        return;
+      }
+      await vscode.env.openExternal(vscode.Uri.parse(serverManager.getServerUrl()));
     }),
 
     vscode.commands.registerCommand('mangabar.configureStorage', async () => {

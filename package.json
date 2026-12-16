@@ -1,7 +1,7 @@
 {
   "name": "mangabar",
-  "displayName": "MangaBar — Manga, Manhwa & Comic Reader for Any IDE (VS Code, Cursor & More)",
-  "description": "Read manga, manhwa, webtoons, and comics directly in any IDE (VS Code, Cursor, Windsurf & VSCodium). Offline reader with 1,440+ sources (Keiyoushi, MangaDex), offline downloads, dual-side docking, and smooth zoom & pan.",
+  "displayName": "MangaBar – Manga, Manhwa & Comic Reader",
+  "description": "Read manga, manhwa, webtoons and comics in VS Code-compatible editors or your browser. Local library, offline chapter downloads, sidebar docking, zoom and pan.",
   "version": "0.2.5",
   "publisher": "j-a-y-e-s-h",
   "license": "MIT",
@@ -30,16 +30,18 @@
     "manhua",
     "webtoon",
     "comics",
-    "comic",
     "comic-reader",
-    "keiyoushi",
-    "mangadex",
-    "tachiyomi",
-    "mihon",
     "offline-reader",
-    "vscode-extension",
+    "offline-reading",
+    "vscode",
     "cursor",
-    "reader",
+    "windsurf",
+    "vscodium",
+    "antigravity",
+    "reading",
+    "library",
+    "browser-reader",
+    "keiyoushi",
     "developer-tools"
   ],
   "badges": [
@@ -157,7 +159,7 @@
       },
       {
         "command": "mangabar.openWebBrowser",
-        "title": "Open in External Browser",
+        "title": "Open in Browser",
         "category": "MangaBar",
         "icon": "$(globe)"
       },
@@ -210,6 +212,11 @@
           "command": "mangabar.stopServer",
           "when": "view == mangabar.sidebarView",
           "group": "navigation@4"
+        },
+        {
+          "command": "mangabar.openWebBrowser",
+          "when": "view == mangabar.sidebarView",
+          "group": "navigation@5"
         }
       ]
     },
