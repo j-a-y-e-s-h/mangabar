@@ -37,8 +37,6 @@ async function worker() {
   Module._load=function(name,...args){return name==='vscode'?mock:orig.call(this,name,...args);};
   const bundle=path.join(evidence,'manager.cjs');
   buildSync({entryPoints:[path.join(source,'src/serverManager.ts')],outfile:bundle,platform:'node',target:'node20',format:'cjs',bundle:true,external:['vscode']});
-  const {ServerManager}=require(bundle);
-  const manager=new ServerManager({extensionPath:extensionRoot});
   const phase=path.join(evidence,'phase.txt'), pidfile=path.join(evidence,'java-pid.txt');
   const done=path.join(evidence,'done'), ready=path.join(evidence,'sampler-ready');
   const mark=p=>fs.writeFileSync(phase,p);
@@ -51,6 +49,9 @@ async function worker() {
     }
     return child;
   };
+  // Install spawn interception before importing the compiled manager.
+  const {ServerManager}=require(bundle);
+  const manager=new ServerManager({extensionPath:extensionRoot});
   let sampler;
   const lag=monitorEventLoopDelay({resolution:10});
   const metric={label,seed};
@@ -80,13 +81,18 @@ async function worker() {
     metric.startupEventLoopMaxMs=lag.max/1e6;
     metric.startupEventLoopP99Ms=lag.percentile(99)/1e6;
     lag.reset();
-    await verify();mark('idle');
-    if (!seed) await sleep(10000);
+    await verify();
+    if (!seed) {
+      assert.ok(manager.childProcess?.pid,'No owned Java process after startup');
+      fs.writeFileSync(pidfile,String(manager.childProcess.pid));
+    }
+    mark('idle');
+    if (!seed) await sleep(15000);
     metric.idleEventLoopMaxMs=lag.max/1e6;
     metric.idleEventLoopP99Ms=lag.percentile(99)/1e6;
     mark('stopping');const stop=performance.now();await manager.stopServer();
     metric.stopMs=performance.now()-stop;mark('stopped');
-    if (!seed) await sleep(1500);
+    if (!seed) await sleep(3000);
     if (fs.existsSync(pidfile)) {
       const pid=Number(fs.readFileSync(pidfile,'utf8'));
       try { process.kill(pid,0); metric.javaExited=false; } catch (e) { metric.javaExited=e.code==='ESRCH'; }
@@ -108,7 +114,9 @@ function summarizeTrial(evidence){
   const java=active.filter(x=>x.javaRss>0);
   const idle=java.filter(x=>x.phase==='idle');
   const stopped=rows.filter(x=>x.phase==='stopped');
-  assert.ok(java.length>=5&&idle.length>=5&&stopped.length>=1,'Insufficient samples');
+  const counts = {label:m.label,total:rows.length,phases:Object.fromEntries([...new Set(rows.map(x=>x.phase))].map(p=>[p,rows.filter(x=>x.phase===p).length])),java:java.length,idle:idle.length,stopped:stopped.length};
+  console.log('SAMPLE_COUNTS '+JSON.stringify(counts));
+  assert.ok(java.length>=5&&idle.length>=5&&stopped.length>=1,'Insufficient samples: '+JSON.stringify(counts));
   const mib=n=>Math.round(n/1048576*10)/10;
   const max=(r,k)=>Math.max(...r.map(x=>x[k]||0));
   const mean=(r,k)=>r.reduce((a,x)=>a+(x[k]||0),0)/r.length;
@@ -165,7 +173,7 @@ async function main(){
     const median=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)];
     const metrics=['startupMs','hostStartupCpuMs','startupEventLoopMaxMs','startupEventLoopP99Ms','idleEventLoopMaxMs','peakJavaWorkingSetMiB','peakJavaPrivateMiB','peakHostWorkingSetMiB','peakCombinedWorkingSetMiB','idleJavaWorkingSetMiB','idleCombinedWorkingSetMiB','javaCpuSecondsSampled','idleJavaCpuSeconds','stopMs'];
     const summaries=Object.fromEntries(Object.keys(versions).map(label=>[label,Object.fromEntries(metrics.map(key=>[key,Math.round(median(results.filter(r=>r.label===label).map(r=>r[key]))*100)/100]))]));
-    const report={method:'Three cached-engine startups per version, alternating order, independent Node processes, same Java and runner, same seed lineage, 10s idle. 250ms external process sampling. No IDE renderer, network download or populated library benchmark.',environment:{os:os.release(),cpu:os.cpus()[0].model,logicalCpus:os.cpus().length,ramMiB:Math.round(os.totalmem()/1048576),node:process.version,java:cp.spawnSync('java',['-version'],{encoding:'utf8'}).stderr.trim()},summaries,results};
+    const report={method:'Three cached-engine startups per version, alternating order, independent Node processes, same Java and runner, same seed lineage, 15s idle. 250ms external process sampling. No IDE renderer, network download or populated library benchmark.',environment:{os:os.release(),cpu:os.cpus()[0].model,logicalCpus:os.cpus().length,ramMiB:Math.round(os.totalmem()/1048576),node:process.version,java:cp.spawnSync('java',['-version'],{encoding:'utf8'}).stderr.trim()},summaries,results};
     fs.writeFileSync(path.join(out,'report.json'),JSON.stringify(report,null,2));console.log('RESOURCE_REPORT '+JSON.stringify(report));
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
 }

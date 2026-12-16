@@ -13,9 +13,9 @@ while (!(Test-Path $done)) {
     try { $java=Get-Process -Id ([int](Get-Content $javaFile -Raw)) -ErrorAction SilentlyContinue } catch {}
   }
   $p='unknown'
-  try { $p=Get-Content $phase -Raw } catch {}
+  try { $p=([string](Get-Content $phase -Raw)).Trim() } catch {}
   $row=@{time=[DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds();phase=$p;hostRss=[long]$hostProcess.WorkingSet64;hostPrivate=[long]$hostProcess.PrivateMemorySize64;hostCpu=[double]$hostProcess.CPU;javaRss=0;javaPrivate=0;javaCpu=0}
-  if ($java) {$row.javaRss=[long]$java.WorkingSet64;$row.javaPrivate=[long]$java.PrivateMemorySize64;$row.javaCpu=[double]$java.CPU}
+  if ($java) {try {$java.Refresh();$row.javaRss=[long]$java.WorkingSet64;$row.javaPrivate=[long]$java.PrivateMemorySize64;$row.javaCpu=[double]$java.TotalProcessorTime.TotalSeconds} catch {}}
   Add-Content -LiteralPath $out -Value ($row | ConvertTo-Json -Compress) -Encoding UTF8
   Start-Sleep -Milliseconds 250
 }
