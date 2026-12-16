@@ -1,0 +1,24 @@
+name: Verify extension
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [release-readiness-0.2.5]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --experimental-strip-types --test test/installer.test.mjs
+      - run: node esbuild.js
+      - run: node scripts/verify-enhancer.js
