@@ -14,12 +14,12 @@ test('checks bytes, not filename or size', async () => {
     const file = join(dir, 'test.jar');
     await writeFile(file, 'fixture');
     const digest = createHash('sha256').update('fixture').digest('hex');
-    assert.equal(verifyFileSha256(file, digest), true);
+    assert.equal(await verifyFileSha256(file, digest), true);
     await writeFile(file, 'changed');
-    assert.equal(verifyFileSha256(file, digest), false);
+    assert.equal(await verifyFileSha256(file, digest), false);
     await truncate(file, SERVER_BYTES);
-    assert.equal(verifyServerJar(file), false);
-    assert.equal(verifyServerJar(join(dir, 'missing')), false);
+    assert.equal(await verifyServerJar(file), false);
+    assert.equal(await verifyServerJar(join(dir, 'missing')), false);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
@@ -34,7 +34,7 @@ test('ignores workspace binaries and classes', async () => {
     const file = join(workspace, 'bin', 'other.jar');
     await writeFile(file, '');
     await truncate(file, SERVER_BYTES);
-    assert.notEqual(getServerJarPath(ext, workspace), file);
+    assert.notEqual(await getServerJarPath(ext, workspace), file);
     assert.equal(getPatchedClassesDir(ext, workspace), null);
     assert.equal(await readFile(join(classes, 'MainKt.class'), 'utf8'), 'not a class');
   } finally { await rm(dir, { recursive: true, force: true }); }
@@ -67,4 +67,23 @@ test('new engine does not overwrite legacy cache and requires patched Java', () 
   assert.equal(isSupportedJavaVersion('openjdk version "21.0.13.1"'), true);
   assert.equal(isSupportedJavaVersion('openjdk version "25.0.5"'), true);
   assert.equal(isSupportedJavaVersion('java version "17.0.16"'), false);
+});
+
+test('large-file integrity check yields to the event loop', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'mangabar-async-hash-'));
+  try {
+    const file = join(dir, 'large.jar');
+    await writeFile(file, '');
+    await truncate(file, SERVER_BYTES);
+    const hash = createHash('sha256');
+    const zeros = Buffer.alloc(1024 * 1024);
+    for (let remaining = SERVER_BYTES; remaining > 0; remaining -= zeros.length) hash.update(zeros.subarray(0, Math.min(remaining, zeros.length)));
+    const expected = hash.digest('hex');
+    let ticks = 0;
+    const timer = setInterval(() => { ticks++; }, 10);
+    try {
+      assert.equal(await verifyFileSha256(file, expected), true);
+      assert.ok(ticks > 0, 'Integrity verification blocked the event loop');
+    } finally { clearInterval(timer); }
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });

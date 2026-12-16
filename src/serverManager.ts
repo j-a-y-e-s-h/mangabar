@@ -7,11 +7,10 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { ConfigManager } from './configManager';
 import {
-  getServerJarPath,
+  findVerifiedServerJar,
   verifyServerJar,
   SERVER_VERSION,
   getPatchedClassesDir,
-  isServerJarInstalled,
   ensureServerJar,
   resolveJavaExecutable,
   toSafePath,
@@ -957,13 +956,13 @@ export class ServerManager {
 
     // STEP 3: Verify server jar is present (with user confirmation & custom server option)
     this.setStartupProgress(2, 'Verifying Server Engine', 'Checking server JAR binary...', 20);
-    if (!isServerJarInstalled(extensionRoot, workspaceRoot)) {
+    let rawJarPath = await findVerifiedServerJar(extensionRoot);
+    if (!rawJarPath) {
       const choice = await vscode.window.showInformationMessage(
         'MangaBar requires the server engine binary (approximately 183 MB / 175 MiB). Would you like to automatically download it, or connect to an existing server?',
         { modal: true },
         'Download & Setup',
-        'Use Custom Server URL',
-        'Cancel'
+        'Use Custom Server URL'
       );
 
       if (choice === 'Use Custom Server URL') {
@@ -991,7 +990,7 @@ export class ServerManager {
       this.setState('STARTING');
       this.outputChannel.appendLine('[MangaBar] Server binary missing. Starting download...');
       try {
-        await vscode.window.withProgress(
+        rawJarPath = await vscode.window.withProgress(
           {
             location: vscode.ProgressLocation.Notification,
             title: 'Downloading MangaBar Server Engine...',
@@ -999,10 +998,11 @@ export class ServerManager {
           },
           async (progress) => {
             let lastPercent = 0;
-            await ensureServerJar(
+            return ensureServerJar(
               extensionRoot,
               workspaceRoot,
               (percent, downMB, totalMB) => {
+                if (percent === lastPercent && percent !== 100) return;
                 const increment = percent - lastPercent;
                 lastPercent = percent;
                 progress.report({
@@ -1063,8 +1063,7 @@ export class ServerManager {
       return false;
     }
 
-    const rawJarPath = getServerJarPath(extensionRoot, workspaceRoot);
-    if (!verifyServerJar(rawJarPath)) {
+    if (!rawJarPath) {
       this.setState('ERROR');
       this.lastErrorDetail = 'Server engine integrity verification failed. Retry setup to download a verified copy.';
       vscode.window.showErrorMessage(this.lastErrorDetail);
@@ -1093,6 +1092,15 @@ export class ServerManager {
     } catch (err) {
       this.lastErrorDetail = 'MangaBar upgrade preparation failed: ' + String(err);
       this.setState('ERROR'); vscode.window.showErrorMessage(this.lastErrorDetail); return false;
+    }
+
+    // Recheck the chosen binary once immediately before any data migration.
+    // Never repeat a directory search or block the extension host.
+    if (!await verifyServerJar(rawJarPath)) {
+      this.setState('ERROR');
+      this.lastErrorDetail = 'Server engine integrity verification failed. Retry setup.';
+      vscode.window.showErrorMessage(this.lastErrorDetail);
+      return false;
     }
 
     // Prepare data directory and config

@@ -5,6 +5,8 @@ import * as http from 'http';
 import * as child_process from 'child_process';
 import { createHash, randomUUID } from 'crypto';
 import { pipeline } from 'stream/promises';
+import { promisify } from 'node:util';
+const execFileAsync = promisify(child_process.execFile);
 import { URL } from 'url';
 
 import * as os from 'os';
@@ -55,33 +57,23 @@ export function getBinDirectory(extensionRoot: string): string {
   return binDir;
 }
 
-// Read bounded chunks rather than allocating the entire runtime binary in memory.
-export function verifyFileSha256(filename: string, expected: string): boolean {
-  let fd: number | undefined;
+// Stream bounded chunks asynchronously: never block the extension host on a large JAR.
+export async function verifyFileSha256(filename: string, expected: string): Promise<boolean> {
   try {
-    if (!fs.statSync(filename).isFile()) return false;
-    fd = fs.openSync(filename, 'r');
+    if (!(await fs.promises.stat(filename)).isFile()) return false;
     const hash = createHash('sha256');
-    const buf = Buffer.allocUnsafe(1024 * 1024);
-    let bytes: number;
-    while ((bytes = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
-      hash.update(buf.subarray(0, bytes));
+    for await (const chunk of fs.createReadStream(filename, { highWaterMark: 256 * 1024 })) {
+      hash.update(chunk);
     }
     return hash.digest('hex') === expected.toLowerCase();
-  } catch {
-    return false;
-  } finally {
-    if (fd !== undefined) fs.closeSync(fd);
-  }
+  } catch { return false; }
 }
 
-export function verifyServerJar(filename: string): boolean {
+export async function verifyServerJar(filename: string): Promise<boolean> {
   try {
-    return fs.statSync(filename).size === SERVER_BYTES &&
-      verifyFileSha256(filename, SERVER_SHA256);
-  } catch {
-    return false;
-  }
+    const stat = await fs.promises.stat(filename);
+    return stat.isFile() && stat.size === SERVER_BYTES && await verifyFileSha256(filename, SERVER_SHA256);
+  } catch { return false; }
 }
 
 function trustedBinDirectories(extensionRoot: string): string[] {
@@ -92,14 +84,16 @@ function trustedBinDirectories(extensionRoot: string): string[] {
   ]));
 }
 
-function findVerifiedServerJar(extensionRoot: string): string | undefined {
-  return trustedBinDirectories(extensionRoot)
-    .map((dir) => path.join(dir, JAR_FILENAME))
-    .find(verifyServerJar);
+export async function findVerifiedServerJar(extensionRoot: string): Promise<string | undefined> {
+  for (const dir of trustedBinDirectories(extensionRoot)) {
+    const filename = path.join(dir, JAR_FILENAME);
+    if (await verifyServerJar(filename)) return filename;
+  }
+  return undefined;
 }
 
-export function getServerJarPath(extensionRoot: string, _workspaceRoot?: string): string {
-  return findVerifiedServerJar(extensionRoot) || path.join(extensionRoot, 'bin', JAR_FILENAME);
+export async function getServerJarPath(extensionRoot: string, _workspaceRoot?: string): Promise<string> {
+  return (await findVerifiedServerJar(extensionRoot)) || path.join(extensionRoot, 'bin', JAR_FILENAME);
 }
 
 export function getPatchedClassesDir(extensionRoot: string, _workspaceRoot?: string): string | null {
@@ -108,8 +102,8 @@ export function getPatchedClassesDir(extensionRoot: string, _workspaceRoot?: str
   return null;
 }
 
-export function isServerJarInstalled(extensionRoot: string, _workspaceRoot?: string): boolean {
-  return findVerifiedServerJar(extensionRoot) !== undefined;
+export async function isServerJarInstalled(extensionRoot: string, _workspaceRoot?: string): Promise<boolean> {
+  return (await findVerifiedServerJar(extensionRoot)) !== undefined;
 }
 
 const shortPathCache = new Map<string, string>();
@@ -167,10 +161,10 @@ export function isSupportedJavaVersion(output: string): boolean {
   return major === 21 ? (update > 13 || (update === 13 && patch >= 1)) : major >= 25;
 }
 
-function hasSupportedJava(javaExecutable: string): boolean {
+async function hasSupportedJava(javaExecutable: string): Promise<boolean> {
   try {
-    const res = child_process.spawnSync(javaExecutable, ['-version'], { windowsHide: true, timeout: 10000 });
-    return res.status === 0 && isSupportedJavaVersion((res.stderr?.toString() || '') + (res.stdout?.toString() || ''));
+    const res = await execFileAsync(javaExecutable, ['-version'], { windowsHide: true, timeout: 10000 });
+    return isSupportedJavaVersion(res.stderr + res.stdout);
   } catch { return false; }
 }
 
@@ -189,7 +183,7 @@ export function autoMigrateJreFolder(extensionRoot: string, workspaceRoot?: stri
   }
 }
 
-export function findLocalJreExecutable(extensionRoot: string, workspaceRoot?: string): string | null {
+export async function findLocalJreExecutable(extensionRoot: string, workspaceRoot?: string): Promise<string | null> {
   const exeName = process.platform === 'win32' ? 'java.exe' : 'java';
   const candidates = [
     path.join(extensionRoot, 'bin', 'jre21-21.0.13.1', 'bin', exeName),
@@ -205,9 +199,9 @@ export function findLocalJreExecutable(extensionRoot: string, workspaceRoot?: st
     candidates.push(path.join(extDir, 'jre21', 'bin', exeName));
   }
 
-  for (const cand of candidates) {
+  for (const cand of new Set(candidates)) {
     if (fs.existsSync(cand)) {
-      if (hasSupportedJava(cand)) {
+      if (await hasSupportedJava(cand)) {
         return cand;
       }
     }
@@ -221,7 +215,7 @@ export async function resolveJavaExecutable(
   onProgress?: (percent: number, downloadedMB: string, totalMB: string) => void
 ): Promise<string> {
   // 1. Check portable bundled JRE in extension or workspace
-  const localJre = findLocalJreExecutable(extensionRoot, workspaceRoot);
+  const localJre = await findLocalJreExecutable(extensionRoot, workspaceRoot);
   if (localJre) {
     return localJre;
   }
@@ -234,14 +228,14 @@ export async function resolveJavaExecutable(
       process.platform === 'win32' ? 'java.exe' : 'java'
     );
     if (fs.existsSync(javaHomeExe)) {
-      if (hasSupportedJava(javaHomeExe)) {
+      if (await hasSupportedJava(javaHomeExe)) {
         return javaHomeExe;
       }
     }
   }
 
   // 3. Check system PATH 'java'
-  if (hasSupportedJava('java')) {
+  if (await hasSupportedJava('java')) {
     return 'java';
   }
 
@@ -263,15 +257,15 @@ export async function resolveJavaExecutable(
 
     try {
       const escape = (value: string) => value.replace(/'/g, "''");
-      child_process.execFileSync('powershell', ['-NoProfile', '-Command',
+      await execFileAsync('powershell', ['-NoProfile', '-Command',
         `Expand-Archive -LiteralPath '${escape(zipPath)}' -DestinationPath '${escape(staging)}' -Force`],
         { windowsHide: true });
       const extractedDir = fs.readdirSync(staging).find(i => i.startsWith('jdk-21') || i.startsWith('jre-21'));
       if (!extractedDir) throw new Error('Missing Java runtime in verified archive.');
       const source = path.join(staging, extractedDir);
-      if (!hasSupportedJava(path.join(source, 'bin', 'java.exe'))) throw new Error('Downloaded Java version is not supported.');
+      if (!await hasSupportedJava(path.join(source, 'bin', 'java.exe'))) throw new Error('Downloaded Java version is not supported.');
       if (fs.existsSync(jreTarget)) {
-        if (hasSupportedJava(path.join(jreTarget, 'bin', 'java.exe'))) return path.join(jreTarget, 'bin', 'java.exe');
+        if (await hasSupportedJava(path.join(jreTarget, 'bin', 'java.exe'))) return path.join(jreTarget, 'bin', 'java.exe');
         throw new Error('Existing versioned Java directory is invalid. Remove it manually and retry.');
       }
       fs.renameSync(source, jreTarget);
@@ -331,25 +325,28 @@ export async function downloadFileWithRedirects(
 
           const totalBytes = parseInt(res.headers['content-length'] || '0', 10);
           let downloadedBytes = 0;
+          let lastProgress = 0;
 
           const fileStream = fs.createWriteStream(tempPath);
 
           res.on('data', (chunk: Buffer) => {
             downloadedBytes += chunk.length;
-            if (onProgress && totalBytes > 0) {
+            const now = Date.now();
+            if (onProgress && totalBytes > 0 && (now - lastProgress >= 250 || downloadedBytes === totalBytes)) {
+              lastProgress = now;
               onProgress(downloadedBytes, totalBytes);
             }
           });
 
-          pipeline(res, fileStream).then(() => {
+          pipeline(res, fileStream).then(async () => {
             if (totalBytes > 0 && downloadedBytes !== totalBytes) {
               throw new Error('Incomplete download.');
             }
-            if (expectedSha256 && !verifyFileSha256(tempPath, expectedSha256)) {
+            if (expectedSha256 && !await verifyFileSha256(tempPath, expectedSha256)) {
               throw new Error('Download integrity verification failed (SHA-256 mismatch).');
             }
             // Do not replace a cached file until the download has passed validation.
-            fs.renameSync(tempPath, destPath);
+            await fs.promises.rename(tempPath, destPath);
             resolve();
           }).catch((err) => {
             try { fs.rmSync(tempPath, { force: true }); } catch {}
@@ -380,7 +377,7 @@ export async function ensureServerJar(
   onProgress?: (percent: number, downloadedMB: string, totalMB: string) => void,
   customDownloadUrl?: string
 ): Promise<string> {
-  const existing = findVerifiedServerJar(extensionRoot);
+  const existing = await findVerifiedServerJar(extensionRoot);
   if (existing) return existing;
   const jarPath = path.join(getBinDirectory(extensionRoot), JAR_FILENAME);
 
@@ -393,6 +390,7 @@ export async function ensureServerJar(
     }
   }, SERVER_SHA256);
 
-  if (!verifyServerJar(jarPath)) throw new Error('Server engine integrity verification failed.');
+  // downloadFileWithRedirects already verified the exact file before publishing it.
+  if ((await fs.promises.stat(jarPath)).size !== SERVER_BYTES) throw new Error('Server engine size mismatch.');
   return jarPath;
 }
