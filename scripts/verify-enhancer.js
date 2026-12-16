@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
+const { homedir } = require('os');
 
 const root = path.resolve(__dirname, '..');
 const distExt = path.join(root, 'dist', 'extension.js');
@@ -36,12 +37,12 @@ console.log('✅ High-performance shell targeting active (no 1440+ extension lis
 
 // 6. Verify sync targets
 const syncTargets = [
-  path.join(process.env.USERPROFILE, '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4', 'dist', 'extension.js'),
-  path.join(process.env.USERPROFILE, '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4-universal', 'dist', 'extension.js'),
-  path.join(process.env.USERPROFILE, '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4', 'dist', 'extension.js'),
-  path.join(process.env.USERPROFILE, '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0', 'dist', 'extension.js'),
-  path.join(process.env.USERPROFILE, '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0-universal', 'dist', 'extension.js'),
-  path.join(process.env.USERPROFILE, '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0', 'dist', 'extension.js'),
+  path.join(homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4', 'dist', 'extension.js'),
+  path.join(homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4-universal', 'dist', 'extension.js'),
+  path.join(homedir(), '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.4', 'dist', 'extension.js'),
+  path.join(homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0', 'dist', 'extension.js'),
+  path.join(homedir(), '.antigravity-ide', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0-universal', 'dist', 'extension.js'),
+  path.join(homedir(), '.vscode', 'extensions', 'j-a-y-e-s-h.mangabar-0.2.0', 'dist', 'extension.js'),
 ];
 
 for (const target of syncTargets) {
