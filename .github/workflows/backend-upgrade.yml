@@ -1,0 +1,41 @@
+name: Real backend upgrade smoke test
+on:
+  workflow_call:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backend-upgrade:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: v0.2.4
+          path: baseline-v024
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: npm ci
+      - name: Fetch published baseline assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP 'mangabar-baseline'
+          New-Item -ItemType Directory -Path $dir -Force | Out-Null
+          $jar = Join-Path $dir 'mangabar-server.jar'
+          $vsix = Join-Path $dir 'mangabar.zip'
+          curl.exe --fail --location --retry 2 -o $jar https://github.com/j-a-y-e-s-h/mangabar/releases/download/v0.2.4/mangabar-server.jar
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline JAR download failed' }
+          curl.exe --fail --location --retry 2 -o $vsix https://github.com/j-a-y-e-s-h/mangabar/releases/download/v0.2.4/mangabar-0.2.4.vsix
+          if ($LASTEXITCODE -ne 0) { throw 'Baseline VSIX download failed' }
+          if ((Get-FileHash $vsix -Algorithm SHA256).Hash.ToLower() -ne '6dd6ece225626ac09ddec9b9ec8f74643327a06d330a281dbc865c4e27fb56a2') { throw 'Baseline VSIX integrity mismatch' }
+          Expand-Archive -LiteralPath $vsix -DestinationPath (Join-Path $dir 'vsix') -Force
+          node scripts/test-backend-upgrade.cjs baseline-v024 $jar (Join-Path $dir 'vsix')
+          if ($LASTEXITCODE -ne 0) { throw 'Upgrade smoke test failed' }

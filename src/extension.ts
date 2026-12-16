@@ -3,10 +3,55 @@ import { ServerManager } from './serverManager';
 import { ConfigManager } from './configManager';
 import { SidebarProvider } from './sidebarProvider';
 import { ReaderPanel } from './readerPanel';
+import { RELEASE_API, RELEASE_PAGE, newerStableRelease } from './managedUpdates';
 
 let serverManager: ServerManager | undefined;
 
 export function activate(context: vscode.ExtensionContext) {
+  let updateCheckRunning = false;
+  const checkForUpdates = async (manual: boolean) => {
+    if (updateCheckRunning) return;
+    const lastCheck = context.globalState.get<number>('mangabar.lastUpdateCheck', 0);
+    if (!manual && Date.now() - lastCheck < 24 * 60 * 60 * 1000) return;
+    updateCheckRunning = true;
+    try {
+      await context.globalState.update('mangabar.lastUpdateCheck', Date.now());
+      const response = await fetch(RELEASE_API, {
+        headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'MangaBar' },
+        redirect: 'error', signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const version = newerStableRelease(context.extension.packageJSON.version, await response.json());
+      if (!version) {
+        if (manual) vscode.window.showInformationMessage('MangaBar: no newer published stable VSIX was found.');
+        return;
+      }
+      const notified = context.globalState.get<string>('mangabar.lastNotifiedVersion');
+      if (!manual && notified === version) return;
+      await context.globalState.update('mangabar.lastNotifiedVersion', version);
+      const choice = await vscode.window.showInformationMessage(
+        'MangaBar ' + version + ' is available. Update through your IDE or the official MangaBar release. Back up your library before upgrading.',
+        'Open Extensions', 'View Release', 'Later'
+      );
+      if (choice === 'Open Extensions') await vscode.commands.executeCommand('workbench.extensions.search', '@id:j-a-y-e-s-h.mangabar');
+      if (choice === 'View Release') await vscode.env.openExternal(vscode.Uri.parse(RELEASE_PAGE));
+    } catch (err) {
+      if (manual) vscode.window.showWarningMessage('MangaBar could not check for updates. Try again later. ' + String(err));
+    } finally { updateCheckRunning = false; }
+  };
+  context.subscriptions.push(
+    vscode.commands.registerCommand('mangabar.checkForUpdates', () => checkForUpdates(true)),
+    vscode.commands.registerCommand('mangabar.openSourceComponents', async () => {
+      const choice = await vscode.window.showInformationMessage(
+        'MangaBar is an IDE client powered by Suwayomi-Server and Suwayomi-WebUI (MPL-2.0). MangaBar is not affiliated with those projects.',
+        'Component Licenses'
+      );
+      if (choice === 'Component Licenses') await vscode.env.openExternal(vscode.Uri.parse('https://github.com/j-a-y-e-s-h/mangabar/blob/main/THIRD_PARTY_NOTICES.md'));
+    })
+  );
+  if (vscode.workspace.getConfiguration('mangabar').get<boolean>('checkForUpdates', true)) {
+    void checkForUpdates(false);
+  }
   const configManager = new ConfigManager(context);
   serverManager = new ServerManager(context, configManager);
 
@@ -157,9 +202,13 @@ export function activate(context: vscode.ExtensionContext) {
       );
     }),
 
-    vscode.commands.registerCommand('mangabar.openWebBrowser', () => {
+    vscode.commands.registerCommand('mangabar.openWebBrowser', async () => {
       if (!serverManager) return;
-      vscode.env.openExternal(vscode.Uri.parse(serverManager.getServerUrl()));
+      if (serverManager.getState() !== 'RUNNING') {
+        vscode.window.showInformationMessage('Start MangaBar before opening its reader in your browser.');
+        return;
+      }
+      await vscode.env.openExternal(vscode.Uri.parse(serverManager.getServerUrl()));
     }),
 
     vscode.commands.registerCommand('mangabar.configureStorage', async () => {

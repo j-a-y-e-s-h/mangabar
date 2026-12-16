@@ -1,13 +1,13 @@
-# MangaBar (Manga Bar) — #1 Manga, Manhwa & Comic Reader for Any IDE (VS Code, Cursor & More)
+# MangaBar — Manga, Manhwa & Comic Reader for VS Code-compatible IDEs
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.jpg" target="_blank">
-    <img src="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.jpg" alt="MangaBar (Manga Bar) — Manga, Manhwa & Comic Reader for Any IDE (VS Code, Cursor, Windsurf & VSCodium)" width="100%" decoding="async">
+    <img src="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.jpg" alt="MangaBar manga reader for code editors" width="100%" decoding="async">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar"><img src="https://img.shields.io/badge/Marketplace-v0.2.4-007acc?style=for-the-badge&logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar"><img src="https://img.shields.io/visual-studio-marketplace/v/j-a-y-e-s-h.mangabar?style=for-the-badge&logo=visualstudiocode&logoColor=white&label=Marketplace" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/j-a-y-e-s-h/mangabar"><img src="https://img.shields.io/open-vsx/v/j-a-y-e-s-h/mangabar?style=for-the-badge&logo=eclipseide&logoColor=white&label=Open%20VSX" alt="Open VSX Registry"></a>
   <a href="https://github.com/j-a-y-e-s-h/mangabar/releases/latest"><img src="https://img.shields.io/github/v/release/j-a-y-e-s-h/mangabar?style=for-the-badge&logo=github&color=2ea44f&label=Release" alt="GitHub Release"></a>
   <a href="https://github.com/j-a-y-e-s-h/mangabar/stargazers"><img src="https://img.shields.io/github/stars/j-a-y-e-s-h/mangabar?style=for-the-badge&color=f1c40f&logo=github" alt="GitHub Stars"></a>
@@ -15,7 +15,6 @@
   <a href="llms.txt"><img src="https://img.shields.io/badge/LLMs.txt-Supported-blueviolet?style=for-the-badge" alt="LLMs.txt Supported"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-4caf50?style=for-the-badge" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6c5ce7?style=for-the-badge" alt="Cross Platform">
-  <img src="https://img.shields.io/badge/Sources-1%2C440%2B%20Extensions-ff7675?style=for-the-badge" alt="1,440+ Sources">
 </p>
 
 > 🌟 **Enjoying MangaBar?** Please consider giving us a **[Star on GitHub](https://github.com/j-a-y-e-s-h/mangabar)** to support development and help more developers discover it!
@@ -25,7 +24,7 @@
 ## 📑 Table of Contents
 - [Why MangaBar?](#-why-mangabar)
 - [Visual Showcase](#-visual-showcase)
-- [Quick Start in 60 Seconds](#-quick-start-in-60-seconds)
+- [Quick Start](#-quick-start)
 - [Keyboard Shortcuts & Controls](#️-keyboard-shortcuts--controls)
 - [Commands Reference](#️-commands-reference)
 - [Extension Settings](#️-extension-settings)
@@ -43,15 +42,17 @@
 
 ### 🌟 Why MangaBar?
 - 📖 **Embedded Dual-Docking**: Keep your File Explorer open on the left and dock MangaBar in the secondary right sidebar (`auxiliarybar`)—or vice versa with a single click.
-- 🚀 **1,440+ Sources Pre-Configured**: Instant access to the official Keiyoushi Extension Network including MangaDex, MangaKakalot, ComicK, Asura Scans, and more.
+- 🚀 **Source extensions**: Browse and install community-maintained sources through a configured extension repository. Availability varies by source.
 - 🔍 **Smooth Clamped Zoom & Pan (50% – 400%)**: Smooth `Ctrl + Wheel` or `Ctrl +/-` zoom with strict event isolation—never accidentally zoom your IDE editor fonts.
 - 💾 **Offline Downloads**: Download full chapters to your local drive for uninterrupted offline reading during commutes and flights.
 - ⌨️ **Global Hotkey (`Ctrl+Alt+M`)**: Instantly toggle your manga panel or full editor tab from anywhere in your IDE.
-- 🔒 **Completely Private & Isolated**: Operates offline-first with zero tracking, storing data locally at `~/.mangabar`.
+- 🔒 **Local library**: Reading progress and downloaded chapters are stored on your machine when using the local engine. Network access is needed for setup, source browsing and updates.
 
 ---
 
 ## 📸 Visual Showcase
+
+The following promotional illustrations describe intended features; they are not verified screenshots.
 
 ### 1. Split-Screen Coding & Reading
 Dock MangaBar side-by-side with your active code files. Read continuously or single-page while monitoring logs and terminals.
@@ -62,7 +63,7 @@ Dock MangaBar side-by-side with your active code files. Read continuously or sin
   </a>
 </p>
 
-### 2. Rich 1,440+ Source Extension Catalog
+### 2. Source Extension Catalog
 One-click install from hundreds of community-maintained manga, manhwa, and comic extensions with automatic repository synchronization.
 
 <p align="center">
@@ -82,7 +83,7 @@ Track your reading progress, organize titles by status (Reading, Completed, Plan
 
 ---
 
-## 🚀 Quick Start in 60 Seconds
+## 🚀 Quick Start
 
 ### 1. From VS Code Marketplace (Recommended)
 
@@ -95,19 +96,19 @@ code --install-extension j-a-y-e-s-h.mangabar
 
 ### 2. Manual VSIX Install (Cursor, Windsurf, VSCodium & Offline)
 
-Download `mangabar-0.2.4.vsix` from [GitHub Releases](https://github.com/j-a-y-e-s-h/mangabar/releases/latest), then run:
+Download `mangabar-0.2.5.vsix` from [GitHub Releases](https://github.com/j-a-y-e-s-h/mangabar/releases/latest), then run:
 ```bash
 # For Cursor:
-cursor --install-extension mangabar-0.2.4.vsix
+cursor --install-extension mangabar-0.2.5.vsix
 
 # For VS Code / VSCodium:
-code --install-extension mangabar-0.2.4.vsix
+code --install-extension mangabar-0.2.5.vsix
 ```
 
 *Or via IDE UI:*
 1. Open the Extensions View (`Ctrl+Shift+X` or `Cmd+Shift+X`).
 2. Click the **`...`** (Views and More Actions) menu in the top-right corner.
-3. Select **Install from VSIX...** and choose `mangabar-0.2.4.vsix`.
+3. Select **Install from VSIX...** and choose `mangabar-0.2.5.vsix`.
 
 ---
 
@@ -116,11 +117,13 @@ code --install-extension mangabar-0.2.4.vsix
 1. **Open MangaBar**:
    - Click the **MangaBar Book Icon** in the Activity Bar (left), or press `Ctrl+Alt+M` (`Cmd+Alt+M` on macOS).
 2. **First-Time Launch**:
-   - MangaBar automatically prepares its local offline engine into `~/.mangabar`.
+   - Approve the verified engine download and, if needed on Windows, the Java runtime download. Existing libraries may require a local backup before the new engine starts.
 3. **Install Your First Source**:
-   - Navigate to **Browse > Extensions**, find your favorite source (e.g. *MangaDex*, *ComicK*, or *MangaKakalot*), and click **Install**.
+   - Navigate to **Browse > Extensions**, select a source you trust and have permission to use, and click **Install**.
 4. **Start Reading**:
-   - Search for titles, add them to your personal Library, and enjoy distraction-free reading!
+   - Search for titles, add them to your library, and read or download chapters where permitted.
+5. **Read in your browser**:
+   - With MangaBar running, click the globe icon in the sidebar or full reader, or run **MangaBar: Open in Browser** from the Command Palette. It opens the same running server in your default browser; keep the engine running.
 
 ---
 
@@ -151,7 +154,7 @@ Access these commands anytime from the Command Palette (`Ctrl+Shift+P` / `Cmd+Sh
 | **MangaBar: Restart Server** | `mangabar.restartServer` | Cleans process locks and restarts the background engine |
 | **MangaBar: Reload View** | `mangabar.reloadView` | Refreshes the active MangaBar webview frame |
 | **MangaBar: Change Storage Location** | `mangabar.configureStorage` | Relocates manga library and download data folder |
-| **MangaBar: Open in External Browser** | `mangabar.openWebBrowser` | Launches current manga page in your default browser |
+| **MangaBar: Open in Browser** | `mangabar.openWebBrowser` | Opens the running MangaBar reader in your default browser |
 
 ---
 
@@ -163,7 +166,7 @@ Customize MangaBar behavior in Settings (`Ctrl+,` or `Cmd+,` > search for `Manga
 |---|---|---|
 | `mangabar.sideBarLocation` | `"left"` | Preferred dock: `"left"` (Primary Activity Bar) or `"right"` (Secondary Side Bar). |
 | `mangabar.customServerUrl` | `""` | Connect to an existing or remote server instance (e.g., `http://localhost:4567` or `http://192.168.1.100:4567`). |
-| `mangabar.serverPort` | `4567` | Default HTTP port for the engine (auto-selects next available port if busy). |
+| `mangabar.serverPort` | `4567` | Local engine port. If occupied, choose another free port or stop the other service yourself. |
 | `mangabar.dataDirectory` | `./data` | Directory where MangaBar stores your library, database, and settings (`~/.mangabar`). |
 | `mangabar.downloadDirectory` | `./data/downloads` | Storage path for downloaded offline manga chapters. |
 | `mangabar.autoStartServer` | `false` | Automatically boot the local engine when opening MangaBar (disabled by default for smooth IDE startup). |
@@ -175,10 +178,10 @@ Customize MangaBar behavior in Settings (`Ctrl+,` or `Cmd+,` > search for `Manga
 ## ❓ Frequently Asked Questions (FAQ)
 
 ### 1. Can I read manga offline with MangaBar?
-**Yes.** MangaBar fully supports offline chapter downloads. Open any title from your favorite source, choose the chapters you want to download, and save them directly to your local drive. Chapters are stored locally in `~/.mangabar/data/downloads` so you can read anytime without internet access.
+Yes. Download available chapters from a configured source and read them offline while the local engine is running. Files are saved in the configured download directory, normally the downloads folder within your MangaBar data directory.
 
 ### 2. Which manga, manhwa & comic sources are supported?
-MangaBar comes pre-configured with the official **Keiyoushi Extension Repository**, giving you one-click access to over **1,440+ community-maintained sources**. Popular supported sources include **MangaDex**, **ComicK**, **MangaKakalot**, **Asura Scans**, **Flame Comics**, and numerous language-specific catalogs in English, Spanish, French, Portuguese, Indonesian, and more.
+MangaBar supports configurable community extension repositories, including Keiyoushi. The available catalog changes over time; install only sources you trust and use content you have permission to access.
 
 ### 3. Does zooming manga affect my VS Code editor zoom?
 **No.** MangaBar implements clamped zoom event isolation (`0.5x` to `4.0x`). Zooming in and out using `Ctrl + Mouse Wheel` or `Ctrl +/-` strictly modifies the manga page canvas without zooming your IDE workspace or editor text font.
@@ -190,7 +193,7 @@ To keep your IDE launch blazing fast and conserve system CPU and RAM during heav
 **Yes.** MangaBar is built on standard VS Code Extension APIs (compatible with VS Code `1.85.0+`) and works seamlessly in **Cursor**, **Windsurf**, and **VSCodium**. Download the latest `.vsix` from [GitHub Releases](https://github.com/j-a-y-e-s-h/mangabar/releases/latest) and install via CLI or editor UI.
 
 ### 6. Where is my personal data and reading history stored?
-All manga library records, reading status, settings, and downloaded chapters are stored entirely locally on your computer at `~/.mangabar`. No account creation, telemetry, or external cloud syncing is required.
+The local engine stores your library, reading status, settings and downloads in the configured local directories. Remote-server mode uses your selected server. Setup, update checks and source access can contact external services.
 
 ---
 
@@ -223,7 +226,7 @@ We welcome contributions, issues, and feature suggestions from the community!
 MangaBar runs natively across all major desktop operating systems and modern code editors:
 - **IDEs**: VS Code (`1.85.0+`), Cursor, Windsurf, VSCodium.
 - **Operating Systems**: Windows 10/11 (x64, arm64), macOS (Intel & Apple Silicon), Linux (Ubuntu, Debian, Fedora, Arch).
-- **Architecture**: Zero cloud dependency; 100% self-hosted and private.
+- **Architecture**: Local engine or a user-configured remote server; internet access for downloads and source updates.
 
 ---
 
@@ -232,3 +235,10 @@ MangaBar runs natively across all major desktop operating systems and modern cod
 - Distributed under the [MIT License](LICENSE).
 - Powered by open source community extensions and reader engines. All manga and comic content belongs to their respective creators and publishers.
 - Maintained by [Jayesh](https://github.com/j-a-y-e-s-h) on GitHub.
+
+
+## Managed updates and recovery
+
+MangaBar checks its own published stable VSIX releases, not untested upstream engine versions. Use **MangaBar: Check for Updates** from the Command Palette, or the IDE extension manager. Updates are never silently installed by MangaBar. On first startup with a new engine and existing data, close every server instance and approve a local snapshot of the complete data folder and any separate downloads folder. The sibling `*.mangabar-backups` folder may require substantial free space; if the copy fails, migration does not start. The engine file is versioned and the old binary is not overwritten. Keep backups until you have tested reading and downloads. For recovery, stop the engine, install the previous verified VSIX, and use a separate copy of the backup as the configured data/download directories. Never overwrite a live library or newer reading progress. This is a manual recovery path, not an automatic rollback guarantee. Remote servers are managed separately.
+
+MangaBar is an independent IDE client built on Suwayomi. See [third-party components](THIRD_PARTY_NOTICES.md) and the **MangaBar: Open-source Components** command.

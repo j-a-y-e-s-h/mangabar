@@ -1,0 +1,39 @@
+name: Build test VSIX
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Build candidate only (no publishing)
+        run: |
+          node -e "if (require('./package.json').version !== '0.2.5') process.exit(1)"
+          node esbuild.js
+          npx --yes @vscode/vsce package --no-dependencies
+          python - <<'PY'
+          import pathlib, zipfile, json, hashlib
+          path = pathlib.Path("mangabar-0.2.5.vsix")
+          with zipfile.ZipFile(path) as z:
+              assert json.loads(z.read("extension/package.json"))["version"] == "0.2.5"
+              assert "extension/dist/extension.js" in z.namelist()
+              assert not any(n.startswith("extension/bin/classes/") for n in z.namelist())
+              assert not any(n.startswith("extension/data/") for n in z.namelist())
+          pathlib.Path("SHA256SUMS.txt").write_text(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name + "\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mangabar-0.2.5-suwayomi-2373-test-vsix
+          path: |
+            mangabar-0.2.5.vsix
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 7

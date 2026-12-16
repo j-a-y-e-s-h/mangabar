@@ -61,7 +61,7 @@ export class ReaderPanel {
             this.dispose();
             break;
           case 'openExternal':
-            vscode.env.openExternal(vscode.Uri.parse(this.serverManager.getServerUrl()));
+            await vscode.commands.executeCommand('mangabar.openWebBrowser');
             break;
           case 'startServer':
             await vscode.window.withProgress(
@@ -141,7 +141,7 @@ export class ReaderPanel {
 
     const progress = this.serverManager.getStartupProgress();
     const currentStep = progress?.step || 1;
-    const percent = progress?.percent || (currentStep * 25);
+    const percent = progress?.percent ?? (currentStep * 25);
     const title = progress?.title || 'Starting Server Engine...';
     const detail = progress?.detail || 'Initializing MangaBar environment...';
     const dl = progress?.downloadInfo;
@@ -632,7 +632,7 @@ export class ReaderPanel {
 
     <div class="separator"></div>
 
-    <button class="nav-btn" title="Open in External Browser" onclick="openExternal()">
+    <button class="nav-btn" title="Open in Browser" aria-label="Open MangaBar in browser" onclick="openExternal()">
       <svg viewBox="0 0 16 16"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0zm6.9 7.5h-2.52a12.8 12.8 0 0 0-1.07-4.63A6.97 6.97 0 0 1 14.9 7.5zM8 1.07c.8 1.15 1.5 3.32 1.63 6.43H6.37C6.5 4.39 7.2 2.22 8 1.07zM4.69 2.87A12.8 12.8 0 0 0 3.62 7.5H1.1a6.97 6.97 0 0 1 3.59-4.63zM1.1 8.5h2.52c.2 1.68.58 3.3 1.07 4.63A6.97 6.97 0 0 1 1.1 8.5zm5.27 6.43C7.2 13.78 6.5 11.61 6.37 8.5h3.26c-.13 3.11-.83 5.28-1.63 6.43zm2.94-1.8c.49-1.33.87-2.95 1.07-4.63h2.52a6.97 6.97 0 0 1-3.59 4.63z"/></svg>
     </button>
   </div>
@@ -663,8 +663,9 @@ export class ReaderPanel {
             <div class="startup-detail" id="startupDetail">${detail}</div>
           </div>
 
-          <div class="startup-progress-track">
-            <div class="startup-progress-fill" id="startupBarFill" style="width: ${percent}%;"></div>
+          <div id="startupProgressLabel" style="font-size:10px; opacity:.75;">${dl ? "Download" : "Overall setup"} · ${dl?.percent ?? percent}%</div>
+          <div class="startup-progress-track" id="startupProgressTrack" role="progressbar" aria-label="${dl ? "Download" : "Overall setup"}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${dl?.percent ?? percent}">
+            <div class="startup-progress-fill" id="startupBarFill" style="width: ${dl?.percent ?? percent}%;"></div>
           </div>
 
           <div class="download-pill" id="startupDownloadBadge" style="${dl ? 'display:inline-flex;' : ''}">
@@ -678,7 +679,7 @@ export class ReaderPanel {
                 <span class="step-indicator" id="stepIcon1">
                   ${currentStep > 1 ? '<svg class="icon-svg" viewBox="0 0 16 16"><path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0z"/></svg>' : currentStep === 1 ? '<svg class="icon-svg spin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" stroke-dasharray="28" stroke-dashoffset="14" fill="none"/></svg>' : '<span class="step-dot"></span>'}
                 </span>
-                <span>Java 21 Runtime</span>
+                <span>Server Engine Binary</span>
               </div>
               <span class="step-status-tag" id="stepStatus1">${currentStep > 1 ? 'Ready' : currentStep === 1 ? 'Active' : 'Pending'}</span>
             </div>
@@ -688,7 +689,7 @@ export class ReaderPanel {
                 <span class="step-indicator" id="stepIcon2">
                   ${currentStep > 2 ? '<svg class="icon-svg" viewBox="0 0 16 16"><path fill="currentColor" d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.75.75 0 0 1 1.06-1.06L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0z"/></svg>' : currentStep === 2 ? '<svg class="icon-svg spin" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="2" stroke-dasharray="28" stroke-dashoffset="14" fill="none"/></svg>' : '<span class="step-dot"></span>'}
                 </span>
-                <span>Server Engine Binary</span>
+                <span>Java Runtime</span>
               </div>
               <span class="step-status-tag" id="stepStatus2">${currentStep > 2 ? 'Ready' : currentStep === 2 ? 'Active' : 'Pending'}</span>
             </div>
@@ -716,7 +717,7 @@ export class ReaderPanel {
 
           <div class="startup-reassurance">
             <svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8zm9-3a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-.25 3.75a.75.75 0 0 0-1.5 0v3.5a.75.75 0 0 0 1.5 0v-3.5z"/></svg>
-            <span>First-time setup only. Future starts will be instant.</span>
+            <span>Verified files are reused on later starts.</span>
           </div>
 
           <button class="secondary" onclick="showLogs()">
@@ -865,7 +866,16 @@ export class ReaderPanel {
 
         if (titleEl) titleEl.innerText = p.title;
         if (detailEl) detailEl.innerText = p.detail;
-        if (fillEl) fillEl.style.width = (p.percent || (p.step * 25)) + '%';
+        const value = Math.max(0, Math.min(100, p.downloadInfo?.percent ?? p.percent ?? (p.step * 25)));
+        const progressLabel = p.downloadInfo ? 'Download' : 'Overall setup';
+        if (fillEl) fillEl.style.width = value + '%';
+        const labelEl = document.getElementById('startupProgressLabel');
+        if (labelEl) labelEl.textContent = progressLabel + ' · ' + value + '%';
+        const track = document.getElementById('startupProgressTrack');
+        if (track) {
+          track.setAttribute('aria-label', progressLabel);
+          track.setAttribute('aria-valuenow', String(value));
+        }
 
         if (p.downloadInfo) {
           if (dlBadge) dlBadge.style.display = 'inline-flex';
