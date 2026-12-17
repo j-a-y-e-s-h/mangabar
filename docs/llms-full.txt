@@ -82,7 +82,7 @@ Read using the IDE sidebar, full editor tab, or browser connected to the same ru
 MangaBar is a free, open-source IDE extension that embeds a full-featured manga, manhwa, and comic reader directly into code editors like VS Code and Cursor.
 
 ### Can I read manga offline?
-Yes. MangaBar has native chapter downloading capabilities. Chapters are stored locally on your hard drive, allowing reading during offline travel or poor network conditions.
+Yes. Download a permitted chapter from its chapter list while connected. Once the chapter is marked Downloaded, open it from Downloads or Library with the local engine running. Remote-server mode requires a connection to that server.
 
 ### Does zooming manga alter my IDE code font size?
 No. MangaBar features event-isolated viewport scaling that traps wheel and keyboard zoom events within the reader canvas, leaving your editor font size completely untouched.
@@ -91,7 +91,7 @@ No. MangaBar features event-isolated viewport scaling that traps wheel and keybo
 Open VS Code, press `Ctrl+Shift+X`, search for `MangaBar`, and click Install. Alternatively, download the `.vsix` release from GitHub and run `code --install-extension mangabar-0.2.5.vsix` or `cursor --install-extension mangabar-0.2.5.vsix`.
 
 ## Browser mode
-Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.
+Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. Your default browser opens the same running reader and shares its library and reading progress. Keep the MangaBar engine running.
 
 ## Release 0.2.5
 Verified engine and Java downloads, pre-upgrade snapshot, clearer setup progress and managed update notifications. Release: https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5

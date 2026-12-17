@@ -25,11 +25,11 @@ MangaBar (also known as Manga Bar) is an open-source, privacy-focused extension 
 ## Key Capabilities & Technical Features
 - Dual-Sidebar Docking: Keep source code active on the left editor and dock MangaBar in the secondary sidebar (auxiliarybar) or expand to a full tab with `Ctrl+Alt+M`.
 - Community source extensions via configured repositories; availability varies.
-- Offline Downloads: Save full chapters locally for reading without an internet connection in the configured downloads directory.
+- Offline reading: While online, download permitted chapters from the chapter list. Once marked Downloaded, open them from Downloads or Library with the local engine running. Remote-server mode requires a connection to that server.
 - Clamped Event-Isolated Zoom: Smooth Ctrl+Wheel and Ctrl+/- zoom (50% to 400%) isolated from IDE editor font scale.
 - Local library and downloads when using the local engine; network access is required for setup, sources and updates.
 
-- Browser reading: Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.
+- Browser reading: Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. Your default browser opens the same running reader and shares its library and reading progress. Keep the MangaBar engine running.
 
 - Current release: v0.2.5, pinned Suwayomi v2.4.2373 engine, verified downloads, clearer setup progress and a pre-upgrade snapshot. Manual recovery is documented in the release notes.
 - Measured resource use: matched Windows CI, peak Java + test-host working set 403.9 MiB vs 401.7 MiB baseline. Excludes full IDE and first-time download. Evidence: https://github.com/j-a-y-e-s-h/mangabar/actions/runs/49802351241

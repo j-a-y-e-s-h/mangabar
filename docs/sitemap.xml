@@ -3,8 +3,6 @@
   <url>
     <loc>https://j-a-y-e-s-h.github.io/mangabar/</loc>
     <lastmod>2026-12-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
     <image:image>
       <image:loc>https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/01-mangabar-ide-reader.jpg</image:loc>
     </image:image>
@@ -17,23 +15,5 @@
     <image:image>
       <image:loc>https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/04-mangabar-guided-setup.jpg</image:loc>
     </image:image>
-  </url>
-  <url>
-    <loc>https://j-a-y-e-s-h.github.io/mangabar/llms.txt</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://j-a-y-e-s-h.github.io/mangabar/llms-full.txt</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://j-a-y-e-s-h.github.io/mangabar/pricing.md</loc>
-    <lastmod>2026-12-17</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
   </url>
 </urlset>
