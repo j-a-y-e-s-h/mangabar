@@ -1,20 +1,21 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<?xml version='1.0' encoding='UTF-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://j-a-y-e-s-h.github.io/mangabar/</loc>
     <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.png</image:loc>
-      <image:title>MangaBar manga and comic reader for VS Code-compatible editors</image:title>
-      <image:caption>High-performance manga and comic reader extension for VS Code, Cursor, Windsurf, and VSCodium</image:caption>
+      <image:loc>https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/01-mangabar-ide-reader.jpg</image:loc>
     </image:image>
     <image:image>
-      <image:loc>https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/feature-reader.jpg</image:loc>
-      <image:title>MangaBar Split Screen Coding and Reading</image:title>
-      <image:caption>Dual-docking sidebar reading manga beside active source code</image:caption>
+      <image:loc>https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/02-mangabar-offline-chapters.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/03-mangabar-browser-library.jpg</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/04-mangabar-guided-setup.jpg</image:loc>
     </image:image>
   </url>
   <url>

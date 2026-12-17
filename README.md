@@ -1,12 +1,6 @@
 # MangaBar — Manga, Manhwa & Comic Reader for VS Code-compatible IDEs
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.jpg" target="_blank">
-    <img src="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.jpg" alt="MangaBar manga reader for code editors" width="100%" decoding="async">
-  </a>
-</p>
-
-<p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar"><img src="https://img.shields.io/visual-studio-marketplace/v/j-a-y-e-s-h.mangabar?style=for-the-badge&logo=visualstudiocode&logoColor=white&label=Marketplace" alt="VS Code Marketplace"></a>
   <a href="https://open-vsx.org/extension/j-a-y-e-s-h/mangabar"><img src="https://img.shields.io/open-vsx/v/j-a-y-e-s-h/mangabar?style=for-the-badge&logo=eclipseide&logoColor=white&label=Open%20VSX" alt="Open VSX Registry"></a>
   <a href="https://github.com/j-a-y-e-s-h/mangabar/releases/latest"><img src="https://img.shields.io/github/v/release/j-a-y-e-s-h/mangabar?style=for-the-badge&logo=github&color=2ea44f&label=Release" alt="GitHub Release"></a>
@@ -38,7 +32,7 @@
 
 ## ⚡ Read Manga Directly Inside Your Development Workspace
 
-**MangaBar** (also commonly searched as **Manga Bar**) is a lightweight, high-performance manga, manhwa, webtoon, and comic reader crafted specifically for code editors and IDEs. Whether you're waiting for a build to finish, tests to pass, or taking a quick micro-break between coding sprints, MangaBar lets you read seamlessly without switching windows, losing focus, or breaking your development flow.
+MangaBar is a free, MIT-licensed manga, manhwa, webtoon and comic reader for VS Code and compatible desktop editors. Open it in a docked sidebar, a full editor tab or your default browser. With the local engine, MangaBar keeps your library, reading progress and downloaded chapters on your device.
 
 ### 🌟 Why MangaBar?
 - **Browser mode**: Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.
@@ -57,34 +51,23 @@ See the [latest release](https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0
 
 ## 📸 Visual Showcase
 
-The following promotional illustrations describe intended features; they are not verified screenshots.
+Screenshots from MangaBar v0.2.5. Cover art and private details are hidden in three views.
 
-### 1. Split-Screen Coding & Reading
-Dock MangaBar side-by-side with your active code files. Read continuously or single-page while monitoring logs and terminals.
+### Reader inside the editor
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/feature-reader.jpg" target="_blank">
-    <img src="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/feature-reader.jpg" alt="MangaBar Split Screen Coding and Reading" width="100%" loading="lazy" decoding="async">
-  </a>
-</p>
+[![MangaBar's docked library and chapter list in the editor.](https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/01-mangabar-ide-reader.jpg)](https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/01-mangabar-ide-reader.jpg)
 
-### 2. Source Extension Catalog
-One-click install from hundreds of community-maintained manga, manhwa, and comic extensions with automatic repository synchronization.
+### Offline chapters
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/feature-extensions.jpg" target="_blank">
-    <img src="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/feature-extensions.jpg" alt="MangaBar Extension Catalog" width="100%" loading="lazy" decoding="async">
-  </a>
-</p>
+[![Chapter list with downloaded chapters marked for offline reading.](https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/02-mangabar-offline-chapters.jpg)](https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/02-mangabar-offline-chapters.jpg)
 
-### 3. Personal Library & Offline Chapter Downloads
-Track your reading progress, organize titles by status (Reading, Completed, Plan to Read), and download chapters for offline use.
+### Browser mode
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/feature-library.jpg" target="_blank">
-    <img src="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/feature-library.jpg" alt="MangaBar Personal Library and Offline Downloads" width="100%" loading="lazy" decoding="async">
-  </a>
-</p>
+[![The local MangaBar library in a browser window.](https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/03-mangabar-browser-library.jpg)](https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/03-mangabar-browser-library.jpg)
+
+### Guided first-time setup
+
+[![MangaBar showing the Java installation step and setup progress.](https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/04-mangabar-guided-setup.jpg)](https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/04-mangabar-guided-setup.jpg)
 
 ---
 
@@ -101,7 +84,7 @@ code --install-extension j-a-y-e-s-h.mangabar
 
 ### 2. Manual VSIX Install (Cursor, Windsurf, VSCodium & Offline)
 
-Download `mangabar-0.2.5.vsix` from [GitHub Releases](https://github.com/j-a-y-e-s-h/mangabar/releases/latest), then run:
+Download `mangabar-0.2.5.vsix` from [GitHub release v0.2.5](https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5), then run:
 ```bash
 # For Cursor:
 cursor --install-extension mangabar-0.2.5.vsix
@@ -128,7 +111,13 @@ code --install-extension mangabar-0.2.5.vsix
 4. **Start Reading**:
    - Search for titles, add them to your library, and read or download chapters where permitted.
 5. **Read in your browser**:
-   - With MangaBar running, click the globe icon in the sidebar or full reader, or run **MangaBar: Open in Browser** from the Command Palette. It opens the same running server in your default browser; keep the engine running.
+   - Start MangaBar in your desktop editor. Click the globe icon or run **MangaBar: Open in Browser** from the Command Palette. Your default browser opens the same running reader and shares its library and reading progress. Keep the engine running.
+
+### Read downloaded chapters offline
+
+1. While connected, open a title from a configured source you have permission to use.
+2. Use the download control in the chapter list and wait for the chapter to show as **Downloaded**.
+3. Open **Downloads** or the title in **Library**, then select a downloaded chapter. Keep the local MangaBar engine running while you read. Remote-server mode still requires a connection to that server.
 
 ---
 
@@ -195,7 +184,7 @@ MangaBar supports configurable community extension repositories, including Keiyo
 To keep your IDE launch blazing fast and conserve system CPU and RAM during heavy coding sessions, MangaBar only starts when you actively trigger it (e.g. clicking **MangaBar: Start Server** or opening the reader). If you prefer background engine auto-boot, simply set `"mangabar.autoStartServer": true` in VS Code Settings.
 
 ### 5. Does MangaBar work in Cursor, Windsurf, and VSCodium?
-**Yes.** MangaBar uses standard VS Code extension APIs (VS Code `1.85.0+`), with VSIX installation for compatible editors including Cursor, Windsurf and VSCodium. Compatibility can vary by version. Download the latest `.vsix` from [GitHub Releases](https://github.com/j-a-y-e-s-h/mangabar/releases/latest) and install via CLI or editor UI.
+**Yes.** MangaBar uses standard VS Code extension APIs (VS Code `1.85.0+`), with VSIX installation for compatible editors including Cursor, Windsurf and VSCodium. Compatibility can vary by version. Download the latest `.vsix` from [GitHub release v0.2.5](https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5) and install via CLI or editor UI.
 
 ### 6. Can I open MangaBar in my browser?
 Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.

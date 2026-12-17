@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MangaBar – Manga Reader for VS Code &amp; Browser</title>
-  <meta name="description" content="Read manga, manhwa and comics in VS Code-compatible editors or your browser. Free, open-source reader with a local library and offline chapter downloads.">
+  <title>MangaBar | Manga and Comic Reader for VS Code</title>
+  <meta name="description" content="Free, open-source manga and comic reader for VS Code-compatible editors. Read in a sidebar, editor tab or browser, and save chapters for offline reading.">
 
   <meta name="author" content="Jayesh">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -19,17 +19,21 @@
   <meta property="og:site_name" content="MangaBar">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://j-a-y-e-s-h.github.io/mangabar/">
-  <meta property="og:title" content="MangaBar – Manga Reader for VS Code &amp; Browser">
-  <meta property="og:description" content="Read manga, manhwa and comics in VS Code-compatible editors or your browser. Free, open-source reader with a local library and offline chapter downloads.">
-  <meta property="og:image" content="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.png">
-  <meta property="og:image:alt" content="MangaBar - Manga & Comic Reader Extension for VS Code and Cursor">
+  <meta property="og:title" content="MangaBar | Manga and Comic Reader for VS Code">
+  <meta property="og:description" content="Free, open-source manga and comic reader for VS Code-compatible editors. Read in a sidebar, editor tab or browser, and save chapters for offline reading.">
+  <meta property="og:image" content="https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/01-mangabar-ide-reader.jpg">
+  <meta property="og:image:alt" content="MangaBar's docked library and chapter list in the editor.">
+  <meta property="og:image:width" content="1270">
+  <meta property="og:image:height" content="760">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://j-a-y-e-s-h.github.io/mangabar/">
-  <meta name="twitter:title" content="MangaBar – Manga Reader for VS Code &amp; Browser">
-  <meta name="twitter:description" content="Read manga, manhwa and comics in VS Code-compatible editors or your browser. Free, open-source reader with a local library and offline chapter downloads.">
-  <meta name="twitter:image" content="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.png">
+  <meta name="twitter:title" content="MangaBar | Manga and Comic Reader for VS Code">
+  <meta name="twitter:description" content="Free, open-source manga and comic reader for VS Code-compatible editors. Read in a sidebar, editor tab or browser, and save chapters for offline reading.">
+  <meta name="twitter:image" content="https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/01-mangabar-ide-reader.jpg">
+
+  <meta name="twitter:image:alt" content="MangaBar's docked library and chapter list in the editor.">
 
   <!-- Official Website Logo & Favicon -->
   <link rel="icon" type="image/png" href="https://j-a-y-e-s-h.github.io/mangabar/media/icon.png">
@@ -57,7 +61,7 @@
     "VS Code Manga Reader",
     "Cursor Manga Reader"
   ],
-  "headline": "MangaBar – Manga Reader for VS Code & Browser",
+  "headline": "MangaBar | Manga and Comic Reader for VS Code",
   "operatingSystem": "Windows, macOS, Linux",
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "Manga Reader, Comic Reader",
@@ -66,8 +70,9 @@
     "price": "0",
     "priceCurrency": "USD"
   },
-  "description": "Read manga, manhwa and comics in VS Code-compatible editors or your browser. Free, open-source reader with a local library and offline chapter downloads.",
+  "description": "Free, open-source manga and comic reader for VS Code-compatible editors. Read in a sidebar, editor tab or browser, and save chapters for offline reading.",
   "softwareVersion": "0.2.5",
+  "screenshot": ["https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/01-mangabar-ide-reader.jpg", "https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/02-mangabar-offline-chapters.jpg", "https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/03-mangabar-browser-library.jpg", "https://j-a-y-e-s-h.github.io/mangabar/media/v0.2.5/04-mangabar-guided-setup.jpg"],
   "image": "https://j-a-y-e-s-h.github.io/mangabar/media/icon.png",
   "softwareRequirements": "VS Code 1.85+ or a compatible desktop editor; internet for initial setup; supported Java runtime for local engine",
   "license": "https://github.com/j-a-y-e-s-h/mangabar/blob/main/LICENSE",
@@ -79,7 +84,7 @@
     "Verified engine download and guided setup"
   ],
   "installUrl": "https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar",
-  "downloadUrl": "https://github.com/j-a-y-e-s-h/mangabar/releases/latest",
+  "downloadUrl": "https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5",
   "sameAs": [
     "https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar",
     "https://open-vsx.org/extension/j-a-y-e-s-h/mangabar",
@@ -121,7 +126,7 @@
       "name": "Can I read manga offline with MangaBar?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Yes. Download permitted chapters from a configured source and read them offline while the local engine is running. Downloaded files are saved in your configured downloads directory."
+        "text": "Yes. While online, download a permitted chapter from its chapter list and wait until it is marked Downloaded. Open it from Downloads or Library while the local engine is running. Remote-server mode still requires a connection to that server."
       }
     },
     {
@@ -161,7 +166,7 @@
       "name": "Can I open MangaBar in my browser?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running."
+        "text": "Start MangaBar in your desktop editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. Your default browser shares the same library and reading progress. Keep the MangaBar engine running."
       }
     }
   ]
@@ -2042,6 +2047,23 @@
       }
       #webgl-canvas { display: none; }
     }
+
+    #screenshots .screenshot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+    #screenshots figure { margin: 0; }
+    #screenshots img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: .6rem;
+    }
+    #screenshots figcaption { margin-top: .55rem; font-weight: 700; }
+    @media (max-width: 640px) {
+      #screenshots .screenshot-grid { grid-template-columns: minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -2080,6 +2102,7 @@
         </div>
       </a>
       <div class="nav-links">
+        <a href="#screenshots" class="nav-link">Screenshots</a>
         <a href="#features" class="nav-link" onclick="spawnSfx(event, 'シュッ!')">Features</a>
         <a href="#comparison" class="nav-link" onclick="spawnSfx(event, 'シュッ!')">Comparison</a>
         <a href="#shortcuts" class="nav-link" onclick="spawnSfx(event, 'カチッ!')">Shortcuts</a>
@@ -2104,7 +2127,7 @@
           <span class="manga-title-main">MangaBar</span>
           <span class="accent-text">(Manga Bar)</span>
         </h1>
-        <p class="lead">Free manga, manhwa and comic reader for VS Code, Cursor and compatible desktop editors. Read in a docked sidebar, full editor tab or your browser; download chapters for offline reading.</p>
+        <p class="lead">Read manga, manhwa and comics in a docked sidebar, an editor tab or your browser. MangaBar is free and open source, with a local library and offline chapter downloads.</p>
 
         <div class="badge-bar">
           <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar"><img src="https://img.shields.io/visual-studio-marketplace/v/j-a-y-e-s-h.mangabar?style=for-the-badge&logo=visualstudiocode&logoColor=white&label=Marketplace" alt="VS Code Marketplace"></a>
@@ -2124,7 +2147,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
             Open VSX (Cursor / VSCodium)
           </a>
-          <a href="https://github.com/j-a-y-e-s-h/mangabar/releases/latest" class="btn btn-secondary" onclick="spawnSfx(event, 'シュッ!')">
+          <a href="https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5" class="btn btn-secondary" onclick="spawnSfx(event, 'シュッ!')">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             Download .vsix
           </a>
@@ -2492,6 +2515,31 @@
       </header>
 
       <!-- Core Features Grid -->
+      <section id="screenshots" aria-labelledby="screenshots-heading">
+        <div class="section-header">
+          <h2 class="section-title" id="screenshots-heading">MangaBar screenshots</h2>
+          <p class="section-desc">Captured in v0.2.5. Cover art and private details are hidden in three views.</p>
+        </div>
+        <div class="screenshot-grid">
+          <figure>
+            <a href="media/v0.2.5/01-mangabar-ide-reader.jpg"><img src="media/v0.2.5/01-mangabar-ide-reader.jpg" alt="MangaBar&#x27;s docked library and chapter list in the editor." width="1270" height="760" loading="lazy" decoding="async"></a>
+            <figcaption>Reader inside the editor</figcaption>
+          </figure>
+          <figure>
+            <a href="media/v0.2.5/02-mangabar-offline-chapters.jpg"><img src="media/v0.2.5/02-mangabar-offline-chapters.jpg" alt="Chapter list with downloaded chapters marked for offline reading." width="1270" height="760" loading="lazy" decoding="async"></a>
+            <figcaption>Offline chapters</figcaption>
+          </figure>
+          <figure>
+            <a href="media/v0.2.5/03-mangabar-browser-library.jpg"><img src="media/v0.2.5/03-mangabar-browser-library.jpg" alt="The local MangaBar library in a browser window." width="1270" height="760" loading="lazy" decoding="async"></a>
+            <figcaption>Browser mode</figcaption>
+          </figure>
+          <figure>
+            <a href="media/v0.2.5/04-mangabar-guided-setup.jpg"><img src="media/v0.2.5/04-mangabar-guided-setup.jpg" alt="MangaBar showing the Java installation step and setup progress." width="1270" height="760" loading="lazy" decoding="async"></a>
+            <figcaption>Guided first-time setup</figcaption>
+          </figure>
+        </div>
+      </section>
+
       <section id="features" aria-labelledby="features-heading">
         <div class="section-header">
           <span class="section-eyebrow">特徴 • Engineered for Flow</span>
@@ -2634,7 +2682,7 @@
           <tr><td class="feature-name">Downloaded chapters</td><td class="highlight">Offline reading</td><td>Offline reading</td><td>Offline reading</td></tr>
           <tr><td class="feature-name">Best for</td><td class="highlight">Reading beside code</td><td>More reading space</td><td>Separate window</td></tr>
         </tbody></table></div>
-        <p class="section-desc" style="margin-top:1rem">Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.</p>
+        <p class="section-desc" style="margin-top:1rem">Start MangaBar in your desktop editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. Your default browser shares the same library and reading progress. Keep the MangaBar engine running.</p>
       </section>
 
       <section id="release" class="features" aria-labelledby="release-heading">
@@ -2692,12 +2740,12 @@
         <div class="faq-list">
           <div class="faq-item open"><button class="faq-question" onclick="toggleFaq(this, event)"><span>What is MangaBar (Manga Bar)?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">MangaBar is a free, open-source manga, manhwa, webtoon and comic reader for VS Code-compatible editors, with sidebar and full-editor reading, a local library and an external browser mode.</div></div></div>
           <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>How do I read manga in VS Code or Cursor?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Install MangaBar from VS Code Marketplace, Open VSX or GitHub Releases, then open it from the activity bar or press Ctrl+Alt+M (Cmd+Alt+M on macOS). Complete initial setup and configure trusted sources.</div></div></div>
-          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Can I read manga offline with MangaBar?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. Download permitted chapters from a configured source and read them offline while the local engine is running. Downloaded files are saved in your configured downloads directory.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Can I read manga offline with MangaBar?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. While online, download a permitted chapter from its chapter list and wait until it is marked Downloaded. Open it from Downloads or Library while the local engine is running. Remote-server mode still requires a connection to that server.</div></div></div>
           <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>What manga sources does MangaBar support?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Install trusted community source extensions from configured repositories. Availability varies by source and region. Use content you have permission to access.</div></div></div>
           <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Is MangaBar free to use?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">MangaBar is free and MIT-licensed. With the local engine, library data and downloaded chapters stay in the configured local folders. Setup, sources and update checks may contact external services.</div></div></div>
           <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Does zooming manga affect my editor text zoom?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">MangaBar provides reader zoom controls from 50% to 400%, designed to avoid changing the editor font size.</div></div></div>
           <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Does MangaBar work in Cursor, Windsurf, or VSCodium?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">MangaBar uses standard VS Code extension APIs and targets VS Code 1.85 or newer and compatible desktop editors. Compatibility may vary by editor version. Manual installation is available as a VSIX.</div></div></div>
-          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Can I open MangaBar in my browser?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Can I open MangaBar in my browser?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Start MangaBar in your desktop editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. Your default browser shares the same library and reading progress. Keep the MangaBar engine running.</div></div></div>
         </div>
       </section>
     </main>
@@ -2707,7 +2755,7 @@
       <div class="footer-links">
         <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar">VS Code Marketplace</a>
         <a href="https://github.com/j-a-y-e-s-h/mangabar">GitHub Repository</a>
-        <a href="https://github.com/j-a-y-e-s-h/mangabar/releases/latest">Download .VSIX</a>
+        <a href="https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5">Download .VSIX</a>
         <a href="https://j-a-y-e-s-h.github.io/mangabar/pricing.md">Pricing &amp; License</a>
         <a href="https://j-a-y-e-s-h.github.io/mangabar/llms.txt">llms.txt</a>
         <a href="https://j-a-y-e-s-h.github.io/mangabar/llms-full.txt">llms-full.txt</a>
