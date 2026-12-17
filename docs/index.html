@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MangaBar - Manga & Comic Reader for VS Code & Cursor</title>
-  <meta name="description" content="Read manga, manhwa, and comics directly in VS Code and Cursor. MangaBar is a free, offline-first IDE reader extension with 1,440+ sources.">
-  <meta name="keywords" content="manga, manga bar, mangabar, manga reader, read manga, read manga in vscode, manga extension, cursor manga reader, manhwa reader, comic reader, vscode manga, offline manga reader, mangadex vscode, keiyoushi, webtoon reader">
+  <title>MangaBar – Manga Reader for VS Code &amp; Browser</title>
+  <meta name="description" content="Read manga, manhwa and comics in VS Code-compatible editors or your browser. Free, open-source reader with a local library and offline chapter downloads.">
+
   <meta name="author" content="Jayesh">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <meta name="theme-color" content="#fbfaf6">
@@ -19,16 +19,16 @@
   <meta property="og:site_name" content="MangaBar">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://j-a-y-e-s-h.github.io/mangabar/">
-  <meta property="og:title" content="MangaBar - Manga & Comic Reader for VS Code & Cursor">
-  <meta property="og:description" content="Read manga, manhwa, and comics directly in VS Code and Cursor. MangaBar is a free, offline-first IDE reader extension with 1,440+ sources.">
+  <meta property="og:title" content="MangaBar – Manga Reader for VS Code &amp; Browser">
+  <meta property="og:description" content="Read manga, manhwa and comics in VS Code-compatible editors or your browser. Free, open-source reader with a local library and offline chapter downloads.">
   <meta property="og:image" content="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.png">
   <meta property="og:image:alt" content="MangaBar - Manga & Comic Reader Extension for VS Code and Cursor">
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:url" content="https://j-a-y-e-s-h.github.io/mangabar/">
-  <meta name="twitter:title" content="MangaBar - Manga & Comic Reader for VS Code & Cursor">
-  <meta name="twitter:description" content="Read manga, manhwa, and comics directly in VS Code and Cursor. MangaBar is a free, offline-first IDE reader extension with 1,440+ sources.">
+  <meta name="twitter:title" content="MangaBar – Manga Reader for VS Code &amp; Browser">
+  <meta name="twitter:description" content="Read manga, manhwa and comics in VS Code-compatible editors or your browser. Free, open-source reader with a local library and offline chapter downloads.">
   <meta name="twitter:image" content="https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.png">
 
   <!-- Official Website Logo & Favicon -->
@@ -45,122 +45,138 @@
 
   <!-- Schema.org JSON-LD: SoftwareApplication (Google, Bing & LLM Crawlers) -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "MangaBar",
-    "alternateName": [
-      "Manga Bar",
-      "MangaBar Reader",
-      "Manga Bar Extension",
-      "IDE Manga Bar",
-      "VS Code Manga Reader",
-      "Cursor Manga Reader"
-    ],
-    "headline": "MangaBar (Manga Bar) - Manga, Manhwa & Comic Reader for Any IDE",
-    "operatingSystem": "Windows, macOS, Linux",
-    "applicationCategory": "DeveloperApplication",
-    "applicationSubCategory": "Manga Reader, Comic Reader",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    },
-    "description": "MangaBar (Manga Bar) is the premier high-performance manga, manhwa, webtoon and comic reader for code editors including VS Code, Cursor, Windsurf, and VSCodium. Supports 1,440+ Keiyoushi sources, offline downloads, and smooth pan-zoom.",
-    "softwareVersion": "0.2.4",
-    "image": "https://j-a-y-e-s-h.github.io/mangabar/media/icon.png",
-    "screenshot": "https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.jpg",
-    "softwareRequirements": "VS Code 1.85.0+ or Cursor, Windsurf, VSCodium",
-    "license": "https://github.com/j-a-y-e-s-h/mangabar/blob/main/LICENSE",
-    "featureList": [
-      "Dual-docking sidebar reading beside active code",
-      "1,440+ community extension sources via Keiyoushi",
-      "Full chapter offline downloads",
-      "Isolated clamped zoom (50% to 400%)",
-      "100% private and offline-first with zero telemetry"
-    ],
-    "installUrl": "https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar",
-    "downloadUrl": "https://github.com/j-a-y-e-s-h/mangabar/releases/latest",
-    "sameAs": [
-      "https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar",
-      "https://open-vsx.org/extension/j-a-y-e-s-h/mangabar",
-      "https://github.com/j-a-y-e-s-h/mangabar"
-    ],
-    "author": {
-      "@type": "Person",
-      "name": "Jayesh",
-      "url": "https://github.com/j-a-y-e-s-h"
-    }
-  }
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "MangaBar",
+  "alternateName": [
+    "Manga Bar",
+    "MangaBar Reader",
+    "Manga Bar Extension",
+    "IDE Manga Bar",
+    "VS Code Manga Reader",
+    "Cursor Manga Reader"
+  ],
+  "headline": "MangaBar – Manga Reader for VS Code & Browser",
+  "operatingSystem": "Windows, macOS, Linux",
+  "applicationCategory": "DeveloperApplication",
+  "applicationSubCategory": "Manga Reader, Comic Reader",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "Read manga, manhwa and comics in VS Code-compatible editors or your browser. Free, open-source reader with a local library and offline chapter downloads.",
+  "softwareVersion": "0.2.5",
+  "image": "https://j-a-y-e-s-h.github.io/mangabar/media/icon.png",
+  "softwareRequirements": "VS Code 1.85+ or a compatible desktop editor; internet for initial setup; supported Java runtime for local engine",
+  "license": "https://github.com/j-a-y-e-s-h/mangabar/blob/main/LICENSE",
+  "featureList": [
+    "Dockable sidebar and full editor reader",
+    "Open in Browser using the running engine",
+    "Local library and offline chapter downloads",
+    "Reader zoom and pan",
+    "Verified engine download and guided setup"
+  ],
+  "installUrl": "https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar",
+  "downloadUrl": "https://github.com/j-a-y-e-s-h/mangabar/releases/latest",
+  "sameAs": [
+    "https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar",
+    "https://open-vsx.org/extension/j-a-y-e-s-h/mangabar",
+    "https://github.com/j-a-y-e-s-h/mangabar"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Jayesh",
+    "url": "https://github.com/j-a-y-e-s-h"
+  },
+  "url": "https://j-a-y-e-s-h.github.io/mangabar/"
+}
   </script>
 
   <!-- Schema.org JSON-LD: FAQPage -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What is MangaBar (Manga Bar)?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "MangaBar (also searched as Manga Bar) is an open-source, offline-first manga, manhwa, and comic reader extension designed specifically for code editors such as VS Code, Cursor, Windsurf, and VSCodium."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I read manga in VS Code or Cursor?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Install MangaBar directly from the VS Code Marketplace or load the .vsix in Cursor. Press Ctrl+Alt+M (Cmd+Alt+M on macOS) to open the reader sidebar, browse 1,440+ sources like MangaDex, and read directly inside your IDE."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I read manga offline with MangaBar?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. MangaBar fully supports offline chapter downloads. Downloaded chapters are saved locally on disk in ~/.mangabar so you can read anytime without internet connectivity."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What manga sources does MangaBar support?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "MangaBar supports over 1,440+ community extension sources via Keiyoushi, including MangaDex, ComicK, MangaKakalot, Asura Scans, Flame Comics, and dozens of localized language catalogs."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is Manga Bar free and safe to use?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes! MangaBar is 100% free and open-source under the MIT license with zero telemetry, no tracking, and no ads."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Does zooming in MangaBar change my IDE font size?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. MangaBar uses isolated clamped zoom (0.5x to 4.0x) so zooming manga never affects your code editor font or IDE window zoom."
-        }
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is MangaBar (Manga Bar)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "MangaBar is a free, open-source manga, manhwa, webtoon and comic reader for VS Code-compatible editors, with sidebar and full-editor reading, a local library and an external browser mode."
       }
-    ]
-  }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I read manga in VS Code or Cursor?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Install MangaBar from VS Code Marketplace, Open VSX or GitHub Releases, then open it from the activity bar or press Ctrl+Alt+M (Cmd+Alt+M on macOS). Complete initial setup and configure trusted sources."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I read manga offline with MangaBar?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Download permitted chapters from a configured source and read them offline while the local engine is running. Downloaded files are saved in your configured downloads directory."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What manga sources does MangaBar support?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Install trusted community source extensions from configured repositories. Availability varies by source and region. Use content you have permission to access."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is MangaBar free to use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "MangaBar is free and MIT-licensed. With the local engine, library data and downloaded chapters stay in the configured local folders. Setup, sources and update checks may contact external services."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does zooming manga affect my editor text zoom?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "MangaBar provides reader zoom controls from 50% to 400%, designed to avoid changing the editor font size."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does MangaBar work in Cursor, Windsurf, or VSCodium?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "MangaBar uses standard VS Code extension APIs and targets VS Code 1.85 or newer and compatible desktop editors. Compatibility may vary by editor version. Manual installation is available as a VSIX."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can I open MangaBar in my browser?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running."
+      }
+    }
+  ]
+}
   </script>
 
   <!-- Schema.org JSON-LD: WebSite -->
   <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "MangaBar",
-    "alternateName": "Manga Bar - VS Code & Cursor Manga Reader",
-    "url": "https://j-a-y-e-s-h.github.io/mangabar/"
-  }
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "MangaBar",
+  "alternateName": "Manga Bar - VS Code & Cursor Manga Reader",
+  "url": "https://j-a-y-e-s-h.github.io/mangabar/"
+}
   </script>
 
   <style>
@@ -1064,7 +1080,7 @@
       box-shadow: 6px 6px 0px var(--accent-crimson);
     }
 
-    /* Tab 2: 1,440+ Keiyoushi Sources Interactive Catalog */
+    /* Tab 2: Community Keiyoushi Sources Interactive Catalog */
     .sources-grid-ui {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -2079,7 +2095,7 @@
       <header>
         <div class="pill-badge" onclick="spin3DBooks(event)">
           <span class="pill-dot"></span>
-          <span>MangaBar v0.2.4 • Free &amp; Open Source</span>
+          <span>MangaBar v0.2.5 • Free &amp; Open Source</span>
           <span class="pill-jp">新刊 3D</span>
         </div>
 
@@ -2088,14 +2104,14 @@
           <span class="manga-title-main">MangaBar</span>
           <span class="accent-text">(Manga Bar)</span>
         </h1>
-        <p class="lead">The #1 high-performance Manga Reader &amp; Comic Extension built natively for VS Code, Cursor, Windsurf &amp; modern IDEs. Read manga, manhwa &amp; webtoons online or offline with 1,440+ sources.</p>
+        <p class="lead">Free manga, manhwa and comic reader for VS Code, Cursor and compatible desktop editors. Read in a docked sidebar, full editor tab or your browser; download chapters for offline reading.</p>
 
         <div class="badge-bar">
-          <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar"><img src="https://img.shields.io/badge/Marketplace-v0.2.4-007acc?style=for-the-badge&logo=visualstudiocode&logoColor=white" alt="VS Code Marketplace"></a>
+          <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar"><img src="https://img.shields.io/visual-studio-marketplace/v/j-a-y-e-s-h.mangabar?style=for-the-badge&logo=visualstudiocode&logoColor=white&label=Marketplace" alt="VS Code Marketplace"></a>
           <a href="https://open-vsx.org/extension/j-a-y-e-s-h/mangabar"><img src="https://img.shields.io/open-vsx/v/j-a-y-e-s-h/mangabar?style=for-the-badge&logo=eclipseide&logoColor=white&label=Open%20VSX" alt="Open VSX Registry"></a>
           <a href="https://github.com/j-a-y-e-s-h/mangabar/stargazers"><img src="https://img.shields.io/github/stars/j-a-y-e-s-h/mangabar?style=for-the-badge&color=f1c40f&logo=github" alt="GitHub Stars"></a>
           <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-6c5ce7?style=for-the-badge" alt="Platforms">
-          <img src="https://img.shields.io/badge/Sources-1%2C440%2B%20Extensions-ff7675?style=for-the-badge" alt="1,440+ Sources">
+
           <a href="https://github.com/j-a-y-e-s-h/mangabar/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-4caf50?style=for-the-badge" alt="License: MIT"></a>
         </div>
 
@@ -2125,6 +2141,7 @@
           <button class="cli-copy-btn" id="copyBtn" onclick="copyCli(event)" title="Copy command to clipboard">Copy</button>
         </div>
 
+        <p class="section-desc" style="margin:1.5rem 0 .6rem">Interactive feature illustration (simulated UI, not a running MangaBar session).</p>
         <!-- 3D Interactive Showcase Viewer -->
         <div class="showcase-perspective-wrap">
           <div class="showcase-container" id="showcase3D">
@@ -2145,7 +2162,7 @@
                   <span class="tab-icon">✨</span> Extension Overview
                 </button>
                 <button class="showcase-tab" role="tab" aria-selected="false" aria-controls="simScreen2" onclick="switchSimTab(2, this, event)">
-                  <span class="tab-icon">🧩</span> 1,440+ Sources
+                  <span class="tab-icon">🧩</span> Source Catalog
                 </button>
                 <button class="showcase-tab" role="tab" aria-selected="false" aria-controls="simScreen3" onclick="switchSimTab(3, this, event)">
                   <span class="tab-icon">📚</span> Offline Library
@@ -2162,7 +2179,7 @@
                     <button class="ide-act-btn" title="Explorer" onclick="spawnSfx(event, 'カチッ!')">📁</button>
                     <button class="ide-act-btn" title="Search" onclick="spawnSfx(event, 'カチッ!')">🔍</button>
                     <button class="ide-act-btn active" title="Toggle MangaBar (Ctrl+Alt+M)" onclick="toggleLiveReader(event)">漫</button>
-                    <button class="ide-act-btn" title="Extensions (1,440+ Keiyoushi)" onclick="switchSimTab(2, document.querySelectorAll('.showcase-tab')[3], event)">🧩</button>
+                    <button class="ide-act-btn" title="Extensions (Community Keiyoushi)" onclick="switchSimTab(2, document.querySelectorAll('.showcase-tab')[3], event)">🧩</button>
                   </div>
 
                   <div class="ide-code-pane">
@@ -2171,12 +2188,12 @@
                       <span style="color:var(--accent-emerald)">● 100% Editor Font Safe</span>
                     </div>
                     <div class="ide-code-body">
-                      <div class="code-line"><span class="line-num">1</span><span><span class="tok-cmt">// MangaBar v0.2.4 — Isolated Clamped Zoom Engine</span></span></div>
+                      <div class="code-line"><span class="line-num">1</span><span><span class="tok-cmt">// MangaBar v0.2.5 — Isolated Clamped Zoom Engine</span></span></div>
                       <div class="code-line"><span class="line-num">2</span><span><span class="tok-kw">import</span> * <span class="tok-kw">as</span> vscode <span class="tok-kw">from</span> <span class="tok-str">'vscode'</span>;</span></div>
                       <div class="code-line"><span class="line-num">3</span><span><span class="tok-kw">import</span> { KeiyoushiCatalog } <span class="tok-kw">from</span> <span class="tok-str">'@mangabar/sources'</span>;</span></div>
                       <div class="code-line"><span class="line-num">4</span><span></span></div>
                       <div class="code-line"><span class="line-num">5</span><span><span class="tok-kw">export async function</span> <span class="tok-fn">activateMangaBar</span>(ctx: vscode.ExtensionContext) {</span></div>
-                      <div class="code-line"><span class="line-num">6</span><span>  <span class="tok-kw">const</span> sources = <span class="tok-kw">await</span> KeiyoushiCatalog.<span class="tok-fn">loadAll</span>(); <span class="tok-cmt">// 1,440+</span></span></div>
+                      <div class="code-line"><span class="line-num">6</span><span>  <span class="tok-kw">const</span> sources = <span class="tok-kw">await</span> KeiyoushiCatalog.<span class="tok-fn">loadAll</span>(); <span class="tok-cmt">// community sources</span></span></div>
                       <div class="code-line"><span class="line-num">7</span><span>  <span class="tok-kw">const</span> offlineDir = <span class="tok-str">'~/.mangabar/downloads'</span>;</span></div>
                       <div class="code-line"><span class="line-num">8</span><span></span></div>
                       <div class="code-line"><span class="line-num">9</span><span>  <span class="tok-cmt">// Try zooming the manga panel on the right -&gt;</span></span></div>
@@ -2188,7 +2205,7 @@
                     </div>
                     <div class="ide-status-note">
                       <span>⚡ Press <strong>Ctrl+Alt+M</strong> or click keys below</span>
-                      <span>UTF-8 • TypeScript • Zero Telemetry</span>
+                      <span>UTF-8 • TypeScript • Local Library</span>
                     </div>
                   </div>
 
@@ -2298,11 +2315,11 @@
                     <div class="stage-title-group">
                       <span class="stage-badge-jp">全体概要</span>
                       <div>
-                        <strong style="font-size:1.02rem;display:block">MangaBar v0.2.4 — Native IDE Extension Overview</strong>
+                        <strong style="font-size:1.02rem;display:block">MangaBar v0.2.5 — Native IDE Extension Overview</strong>
                         <span style="font-size:0.8rem;color:var(--text-muted)">100% open-source MIT extension engineered for modern VS Code-based editors.</span>
                       </div>
                     </div>
-                    <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar" class="m-btn active" style="text-decoration:none;">⚡ Install v0.2.4</a>
+                    <a href="https://marketplace.visualstudio.com/items?itemName=j-a-y-e-s-h.mangabar" class="m-btn active" style="text-decoration:none;">⚡ Install v0.2.5</a>
                   </div>
 
                   <div class="overview-hero-grid">
@@ -2322,20 +2339,20 @@
                         </div>
                       </div>
                       <p style="font-size:0.92rem;color:var(--text-muted);margin-bottom:18px;">
-                        Read manga, manhwa, webtoons, and comics directly inside your IDE without opening a browser window. Powered by 1,440+ community sources with full offline storage in <code>~/.mangabar</code>.
+                        Read manga, manhwa, webtoons and comics inside your IDE or open the same running reader in your browser. Download permitted chapters to your configured local directory.
                       </p>
                       <div class="overview-stats-row">
                         <div style="background:var(--bg-paper);border:2px solid var(--ink);border-radius:8px;padding:10px;">
-                          <strong style="font-size:1.25rem;color:var(--accent-crimson);display:block;">1,440+</strong>
-                          <span style="font-size:0.74rem;font-weight:700;">Sources</span>
+                          <strong style="font-size:1.25rem;color:var(--accent-crimson);display:block;">Local</strong>
+                          <span style="font-size:0.74rem;font-weight:700;">Library</span>
                         </div>
                         <div style="background:var(--bg-paper);border:2px solid var(--ink);border-radius:8px;padding:10px;">
                           <strong style="font-size:1.25rem;color:var(--accent-emerald);display:block;">0.5x–4x</strong>
                           <span style="font-size:0.74rem;font-weight:700;">Clamped Zoom</span>
                         </div>
                         <div style="background:var(--bg-paper);border:2px solid var(--ink);border-radius:8px;padding:10px;">
-                          <strong style="font-size:1.25rem;color:var(--ink);display:block;">0%</strong>
-                          <span style="font-size:0.74rem;font-weight:700;">Telemetry</span>
+                          <strong style="font-size:1.25rem;color:var(--ink);display:block;">Free</strong>
+                          <span style="font-size:0.74rem;font-weight:700;">MIT license</span>
                         </div>
                       </div>
                     </div>
@@ -2354,11 +2371,11 @@
                       <div class="ide-pill-card">
                         <strong style="font-size:1rem;">🌊 Windsurf</strong>
                         <span style="font-size:0.82rem;color:var(--text-muted);">Seamless sidebar docking while Cascade flows run.</span>
-                        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--accent-emerald);font-weight:700;margin-top:auto;">✓ 100% Compatible</span>
+                        <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--accent-emerald);font-weight:700;margin-top:auto;">VS Code APIs</span>
                       </div>
                       <div class="ide-pill-card">
                         <strong style="font-size:1rem;">🛡️ VSCodium</strong>
-                        <span style="font-size:0.82rem;color:var(--text-muted);">Zero telemetry reader for privacy-first open-source setups.</span>
+                        <span style="font-size:0.82rem;color:var(--text-muted);">Open-source reader with local storage.</span>
                         <span style="font-family:'JetBrains Mono',monospace;font-size:0.74rem;color:var(--accent-emerald);font-weight:700;margin-top:auto;">✓ 100% Local Disk</span>
                       </div>
                     </div>
@@ -2366,19 +2383,19 @@
                 </div>
               </div>
 
-              <!-- TAB 2: Interactive 1,440+ Sources Keiyoushi Catalog Browser -->
+              <!-- TAB 2: Interactive Source Catalog Keiyoushi Catalog Browser -->
               <div class="showcase-screen" id="simScreen2" role="tabpanel">
                 <div class="custom-tab-stage">
                   <div class="stage-header-bar">
                     <div class="stage-title-group">
                       <span class="stage-badge-jp">拡張機能</span>
                       <div>
-                        <strong style="font-size:1.02rem;display:block">1,440+ Keiyoushi Community Extension Sources</strong>
+                        <strong style="font-size:1.02rem;display:block">Community Keiyoushi Community Extension Sources</strong>
                         <span style="font-size:0.8rem;color:var(--text-muted)">Click any source below to test one-click installation or filter by language catalog.</span>
                       </div>
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                      <button class="m-btn active" onclick="filterSources('ALL', this, event)">ALL (1,440+)</button>
+                      <button class="m-btn active" onclick="filterSources('ALL', this, event)">ALL (DEMO)</button>
                       <button class="m-btn" onclick="filterSources('MULTI', this, event)">🌐 MULTI</button>
                       <button class="m-btn" onclick="filterSources('EN', this, event)">🇺🇸 EN</button>
                       <button class="m-btn" onclick="filterSources('JP', this, event)">🇯🇵 JP</button>
@@ -2391,7 +2408,7 @@
 
                   <div class="stage-footer-bar">
                     <span>🔌 Powered by Keiyoushi Repository Index</span>
-                    <span style="color:var(--accent-crimson);">Zero Ads • Automatic Source Updates</span>
+                    <span style="color:var(--accent-crimson);">Illustrative catalog • availability varies</span>
                   </div>
                 </div>
               </div>
@@ -2431,7 +2448,7 @@
                       </div>
                       <div class="vol-info">
                         <strong style="font-size:0.95rem;">Keiyoushi Catalog • Ch. 02</strong>
-                        <span style="font-size:0.76rem;color:var(--text-muted);">Downloaded • 1,440+ Sources</span>
+                        <span style="font-size:0.76rem;color:var(--text-muted);">Downloaded • Source Catalog</span>
                         <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
                         <span style="font-size:0.74rem;font-weight:800;color:var(--accent-crimson);">▶ Click to Read</span>
                       </div>
@@ -2454,7 +2471,7 @@
                         <span style="font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:3.2rem;color:#fff;">四</span>
                       </div>
                       <div class="vol-info">
-                        <strong style="font-size:0.95rem;">Zero Telemetry • Ch. 04</strong>
+                        <strong style="font-size:0.95rem;">Local Library • Ch. 04</strong>
                         <span style="font-size:0.76rem;color:var(--text-muted);">Saved in ~/.mangabar • MIT License</span>
                         <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
                         <span style="font-size:0.74rem;font-weight:800;color:var(--accent-crimson);">▶ Click to Read</span>
@@ -2464,7 +2481,7 @@
 
                   <div class="stage-footer-bar">
                     <span>📂 Storage Path: <code>~/.mangabar</code> (Customizable in IDE Settings)</span>
-                    <span style="color:var(--accent-emerald);">✓ Works 100% Without Internet</span>
+                    <span style="color:var(--accent-emerald);">Downloaded chapters work offline</span>
                   </div>
                 </div>
               </div>
@@ -2527,13 +2544,13 @@
               <span class="card-icon">🚀</span>
               <span class="card-jp-tag">拡張機能 • 第弐話</span>
             </div>
-            <h3>1,440+ Community Extensions</h3>
-            <p>Instant access to community catalogs via Keiyoushi: MangaDex, ComicK, MangaKakalot, Asura Scans, Flame Comics and international sources.</p>
+            <h3>Community Extensions</h3>
+            <p>Install trusted community source extensions from configured repositories. Availability varies by source and region. Use content you have permission to access.</p>
             <div class="card-media">
-              <svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="1,440+ Keiyoushi community manga sources catalog illustration">
+              <svg viewBox="0 0 480 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Community Keiyoushi community manga sources catalog illustration">
                 <rect width="480" height="260" fill="#fbfaf6"/>
                 <rect x="12" y="12" width="456" height="54" rx="8" fill="#141417"/>
-                <text x="240" y="38" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="18" text-anchor="middle">KEIYOUSHI REPOSITORY • 1,440+ SOURCES</text>
+                <text x="240" y="38" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="18" text-anchor="middle">KEIYOUSHI REPOSITORY • SOURCE CATALOG</text>
                 <text x="240" y="55" fill="#dc2626" font-family="monospace" font-weight="700" font-size="11" text-anchor="middle">EN • JP • KR • ES • FR • PT • ID • ZH</text>
                 <g transform="translate(12, 78)">
                   <rect x="0" y="0" width="222" height="50" rx="8" fill="#ffffff" stroke="#141417" stroke-width="2.5"/>
@@ -2561,7 +2578,7 @@
                   <text x="284" y="100" fill="#059669" font-family="monospace" font-weight="700" font-size="10">✓ Installed • EN</text>
                 </g>
                 <rect x="12" y="202" width="456" height="44" rx="8" fill="#fff5f5" stroke="#dc2626" stroke-width="2.5"/>
-                <text x="240" y="229" fill="#dc2626" font-family="sans-serif" font-weight="900" font-size="14" text-anchor="middle">ズラッ! ONE-CLICK CATALOG INSTALL • NO ADS</text>
+                <text x="240" y="229" fill="#dc2626" font-family="sans-serif" font-weight="900" font-size="14" text-anchor="middle">ズラッ! CONFIGURABLE SOURCE CATALOG</text>
               </svg>
             </div>
           </article>
@@ -2600,7 +2617,7 @@
                   <text x="376" y="72" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="42" text-anchor="middle">参</text>
                   <text x="376" y="128" fill="#141417" font-family="sans-serif" font-weight="800" font-size="12" text-anchor="middle">VOL. 03 (CACHED)</text>
                   <rect x="324" y="142" width="104" height="10" rx="5" fill="#059669"/>
-                  <text x="376" y="168" fill="#059669" font-family="monospace" font-weight="700" font-size="10" text-anchor="middle">Zero Telemetry</text>
+                  <text x="376" y="168" fill="#059669" font-family="monospace" font-weight="700" font-size="10" text-anchor="middle">Local Library</text>
                 </g>
               </svg>
             </div>
@@ -2608,64 +2625,21 @@
         </div>
       </section>
 
-      <!-- Comparison Matrix -->
+      <!-- Supported reading modes -->
       <section id="comparison" class="matrix-section" aria-labelledby="comparison-heading">
-        <div class="section-header">
-          <span class="section-eyebrow">徹底比較 • Why MangaBar Wins</span>
-          <h2 class="section-title" id="comparison-heading">The Best Way to Read Manga</h2>
-          <p class="section-desc">See how MangaBar compares against browser reading and standard webview extensions.</p>
-        </div>
+        <div class="section-header"><span class="section-eyebrow">Reading modes</span><h2 class="section-title" id="comparison-heading">Read in the IDE or your browser</h2><p class="section-desc">Three ways to open the same MangaBar library.</p></div>
+        <div class="table-wrapper"><table><thead><tr><th>Feature</th><th class="highlight">IDE sidebar</th><th>Full editor</th><th>Browser</th></tr></thead><tbody>
+          <tr><td class="feature-name">How to open</td><td class="highlight">MangaBar activity icon</td><td>Ctrl+Alt+M</td><td>Open in Browser</td></tr>
+          <tr><td class="feature-name">Local library</td><td class="highlight">Shared engine</td><td>Shared engine</td><td>Shared engine</td></tr>
+          <tr><td class="feature-name">Downloaded chapters</td><td class="highlight">Offline reading</td><td>Offline reading</td><td>Offline reading</td></tr>
+          <tr><td class="feature-name">Best for</td><td class="highlight">Reading beside code</td><td>More reading space</td><td>Separate window</td></tr>
+        </tbody></table></div>
+        <p class="section-desc" style="margin-top:1rem">Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.</p>
+      </section>
 
-        <div class="table-wrapper">
-          <table>
-            <thead>
-              <tr>
-                <th>Feature</th>
-                <th class="highlight">MangaBar (IDE)</th>
-                <th>Browser Reading</th>
-                <th>Basic Webviews</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="feature-name">Zero Context Switching</td>
-                <td class="highlight"><span class="check-yes">✓ Native Sidebar</span></td>
-                <td><span class="check-no">✗ Separate Window</span></td>
-                <td><span class="check-yes">✓ Yes</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">1,440+ Keiyoushi Sources</td>
-                <td class="highlight"><span class="check-yes">✓ One-Click Install</span></td>
-                <td><span class="check-no">✗ Manual Bookmarks</span></td>
-                <td><span class="check-no">✗ Single Source</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Full Chapter Downloads</td>
-                <td class="highlight"><span class="check-yes">✓ Local Offline</span></td>
-                <td><span class="check-no">✗ Online Only</span></td>
-                <td><span class="check-no">✗ Stream Only</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Isolated Clamped Zoom</td>
-                <td class="highlight"><span class="check-yes">✓ Editor Safe</span></td>
-                <td><span class="check-no">✗ Changes Browser Zoom</span></td>
-                <td><span class="check-no">✗ Zooms Editor UI</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Distraction-Free / Ad-Free</td>
-                <td class="highlight"><span class="check-yes">✓ 100% Clean</span></td>
-                <td><span class="check-no">✗ Popups &amp; Redirects</span></td>
-                <td><span class="check-yes">✓ Mostly Clean</span></td>
-              </tr>
-              <tr>
-                <td class="feature-name">Privacy &amp; Zero Telemetry</td>
-                <td class="highlight"><span class="check-yes">✓ 100% Local</span></td>
-                <td><span class="check-no">✗ Ad Trackers &amp; Cookies</span></td>
-                <td><span class="check-no">✗ Analytics Tracked</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+      <section id="release" class="features" aria-labelledby="release-heading">
+        <div class="section-header"><span class="section-eyebrow">Release 0.2.5</span><h2 class="section-title" id="release-heading">Safer setup and a responsive reader</h2><p class="section-desc">Verified engine and Java downloads, a pre-upgrade library snapshot, clearer setup progress, and managed release notifications.</p></div>
+        <p class="section-desc">A matched Windows CI benchmark (three cached-engine starts per version) measured 403.9 MiB peak Java plus test-host working set for v0.2.5 versus 401.7 MiB for v0.2.4. Maximum startup event-loop delay fell from 62.46 ms to 22.84 ms. These measurements do not include the complete IDE or first-time downloads. <a href="https://github.com/j-a-y-e-s-h/mangabar/actions/runs/49802351241">Benchmark results</a> · <a href="https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5">Release notes and verified VSIX</a>.</p>
       </section>
 
       <!-- 3D Mechanical Shortcuts Reference -->
@@ -2716,89 +2690,14 @@
         </div>
 
         <div class="faq-list">
-          <div class="faq-item open">
-            <button class="faq-question" onclick="toggleFaq(this, event)">
-              <span>What is MangaBar (Manga Bar)?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                MangaBar (also searched as Manga Bar) is an open-source, offline-first manga, manhwa, and comic reader extension designed specifically for code editors such as VS Code, Cursor, Windsurf, and VSCodium. Read without context switching or breaking your development flow.
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button class="faq-question" onclick="toggleFaq(this, event)">
-              <span>How do I read manga in VS Code or Cursor?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Install MangaBar directly from the VS Code Marketplace or load the .vsix in Cursor. Press <kbd>Ctrl+Alt+M</kbd> (<kbd>Cmd+Alt+M</kbd> on macOS) to open the reader sidebar, browse 1,440+ sources like MangaDex, and read directly inside your IDE.
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button class="faq-question" onclick="toggleFaq(this, event)">
-              <span>Can I read manga offline with MangaBar?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Yes. MangaBar fully supports offline chapter downloads. Downloaded chapters are saved locally on disk in <code>~/.mangabar</code> so you can read anytime without internet connectivity.
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button class="faq-question" onclick="toggleFaq(this, event)">
-              <span>What manga sources does MangaBar support?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                MangaBar supports over 1,440+ community extension sources via Keiyoushi, including MangaDex, ComicK, MangaKakalot, Asura Scans, Flame Comics, and dozens of localized language catalogs.
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button class="faq-question" onclick="toggleFaq(this, event)">
-              <span>Is Manga Bar free and safe to use?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Yes! MangaBar is 100% free and open-source under the MIT license with zero telemetry, no tracking, and no ads. All your reading history and downloads remain completely private on your local disk.
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button class="faq-question" onclick="toggleFaq(this, event)">
-              <span>Does zooming manga affect my editor text zoom?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                No. MangaBar implements clamped zoom event isolation (0.5x to 4.0x) so zooming pages never zooms your code font or IDE window.
-              </div>
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button class="faq-question" onclick="toggleFaq(this, event)">
-              <span>Does MangaBar work in Cursor, Windsurf, or VSCodium?</span>
-              <span class="faq-icon">+</span>
-            </button>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Yes. MangaBar is 100% compatible with any editor built on the modern VS Code core (v1.85.0+), including Cursor, Windsurf, VSCodium, and Positron.
-              </div>
-            </div>
-          </div>
+          <div class="faq-item open"><button class="faq-question" onclick="toggleFaq(this, event)"><span>What is MangaBar (Manga Bar)?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">MangaBar is a free, open-source manga, manhwa, webtoon and comic reader for VS Code-compatible editors, with sidebar and full-editor reading, a local library and an external browser mode.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>How do I read manga in VS Code or Cursor?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Install MangaBar from VS Code Marketplace, Open VSX or GitHub Releases, then open it from the activity bar or press Ctrl+Alt+M (Cmd+Alt+M on macOS). Complete initial setup and configure trusted sources.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Can I read manga offline with MangaBar?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. Download permitted chapters from a configured source and read them offline while the local engine is running. Downloaded files are saved in your configured downloads directory.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>What manga sources does MangaBar support?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Install trusted community source extensions from configured repositories. Availability varies by source and region. Use content you have permission to access.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Is MangaBar free to use?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">MangaBar is free and MIT-licensed. With the local engine, library data and downloaded chapters stay in the configured local folders. Setup, sources and update checks may contact external services.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Does zooming manga affect my editor text zoom?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">MangaBar provides reader zoom controls from 50% to 400%, designed to avoid changing the editor font size.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Does MangaBar work in Cursor, Windsurf, or VSCodium?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">MangaBar uses standard VS Code extension APIs and targets VS Code 1.85 or newer and compatible desktop editors. Compatibility may vary by editor version. Manual installation is available as a VSIX.</div></div></div>
+          <div class="faq-item"><button class="faq-question" onclick="toggleFaq(this, event)"><span>Can I open MangaBar in my browser?</span><span class="faq-icon">+</span></button><div class="faq-answer"><div class="faq-answer-inner">Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.</div></div></div>
         </div>
       </section>
     </main>
@@ -2864,7 +2763,7 @@
         <polygon points="10,168 215,182 200,365 10,365" fill="#fbfaf6" stroke="#141417" stroke-width="3.5"/>
         <rect x="28" y="205" width="150" height="110" rx="6" fill="#141417"/>
         <text x="40" y="232" fill="#10b981" font-family="monospace" font-weight="700" font-size="11">$ npm run build</text>
-        <text x="40" y="254" fill="#ffffff" font-family="monospace" font-size="10">Compiling 1,440</text>
+        <text x="40" y="254" fill="#ffffff" font-family="monospace" font-size="10">Compiling files</text>
         <text x="40" y="270" fill="#ffffff" font-family="monospace" font-size="10">sources... OK!</text>
         <text x="40" y="295" fill="#f59e0b" font-family="monospace" font-size="10">Ctrl + Alt + M ⚡</text>
         <text x="105" y="345" fill="#141417" font-family="sans-serif" font-weight="900" font-size="12" text-anchor="middle">ZERO CONTEXT SWITCHING</text>
@@ -2883,12 +2782,12 @@
         <text x="200" y="494" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="12" text-anchor="middle">CLICK "NEXT ▶" OR PRESS SPACE</text>
       </svg>`,
 
-      // Page 2: 1,440+ Sources via Keiyoushi
+      // Page 2: Source Catalog via Keiyoushi
       `<svg viewBox="0 0 400 540" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
         <rect width="400" height="540" fill="#ffffff"/>
         <rect x="10" y="10" width="380" height="130" fill="#141417"/>
         <text x="200" y="55" fill="#dc2626" font-family="sans-serif" font-weight="900" font-size="14" text-anchor="middle">CHAPTER 02 • KEIYOUSHI ECOSYSTEM</text>
-        <text x="200" y="95" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="34" text-anchor="middle">1,440+ SOURCES</text>
+        <text x="200" y="95" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="34" text-anchor="middle">SOURCE CATALOG</text>
         <text x="200" y="122" fill="#e4e4e7" font-family="sans-serif" font-size="12" text-anchor="middle">MangaDex • Asura • ComicK • Flame • Localized Catalogs</text>
 
         <polygon points="10,152 195,152 195,350 10,320" fill="#fbfaf6" stroke="#141417" stroke-width="3.5"/>
@@ -2903,7 +2802,7 @@
 
         <rect x="10" y="362" width="380" height="168" fill="#fbfaf6" stroke="#141417" stroke-width="3.5"/>
         <ellipse cx="200" cy="445" rx="160" ry="56" fill="#ffffff" stroke="#141417" stroke-width="3"/>
-        <text x="200" y="438" fill="#141417" font-family="sans-serif" font-weight="900" font-size="15" text-anchor="middle">"No ads, no popups, no redirects—</text>
+        <text x="200" y="438" fill="#141417" font-family="sans-serif" font-weight="900" font-size="15" text-anchor="middle">"Use trusted sources and</text>
         <text x="200" y="462" fill="#dc2626" font-family="sans-serif" font-weight="900" font-size="14" text-anchor="middle">just pure panels inside my IDE!"</text>
       </svg>`,
 
@@ -2920,7 +2819,7 @@
         <rect x="45" y="268" width="310" height="140" rx="8" fill="#ffffff" stroke="#141417" stroke-width="3"/>
         <text x="200" y="315" fill="#141417" font-family="monospace" font-weight="800" font-size="15" text-anchor="middle">~/.mangabar/library/</text>
         <text x="200" y="345" fill="#059669" font-family="monospace" font-weight="700" font-size="13" text-anchor="middle">[████████████████] 100% Cached</text>
-        <text x="200" y="378" fill="#52525b" font-family="sans-serif" font-size="12" text-anchor="middle">Zero Telemetry • 100% Local Privacy</text>
+        <text x="200" y="378" fill="#52525b" font-family="sans-serif" font-size="12" text-anchor="middle">Local library storage</text>
         <text x="200" y="475" fill="#dc2626" font-family="sans-serif" font-weight="900" font-size="24" text-anchor="middle">バッチリ! (100% PRIVATE)</text>
       </svg>`,
 
@@ -2930,7 +2829,7 @@
         <rect x="10" y="10" width="380" height="520" fill="#fbfaf6" stroke="#141417" stroke-width="4"/>
         <circle cx="200" cy="185" r="78" fill="#dc2626"/>
         <text x="200" y="210" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="72" text-anchor="middle">漫</text>
-        <text x="200" y="315" fill="#141417" font-family="sans-serif" font-weight="900" font-size="26" text-anchor="middle">MANGABAR v0.2.4</text>
+        <text x="200" y="315" fill="#141417" font-family="sans-serif" font-weight="900" font-size="26" text-anchor="middle">MANGABAR v0.2.5</text>
         <text x="200" y="345" fill="#52525b" font-family="sans-serif" font-weight="700" font-size="14" text-anchor="middle">VS Code • Cursor • Windsurf • VSCodium</text>
         <rect x="45" y="385" width="310" height="52" rx="10" fill="#141417"/>
         <text x="200" y="416" fill="#ffffff" font-family="monospace" font-weight="700" font-size="12" text-anchor="middle">code --install-extension j-a-y-e-s-h.mangabar</text>

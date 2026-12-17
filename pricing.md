@@ -6,10 +6,10 @@
 - **Price:** $0.00 (Free Forever)
 - **License:** MIT License (Open Source)
 - **Account Requirement:** None (Zero registration, no login, no credit card required)
-- **Telemetry & Tracking:** Zero (100% local, no analytics, no user tracking)
+- **Local storage:** MangaBar is free and MIT-licensed. With the local engine, library data and downloaded chapters stay in the configured local folders. Setup, sources and update checks may contact external services.
 - **Storage:** Local file system only (`~/.mangabar`)
 - **Features Included:**
-  - Unlimited reading from 1,440+ community manga sources (Keiyoushi catalog)
+  - Read permitted content through configured community sources
   - Unlimited offline chapter downloads
   - Dual-sidebar docking (Left Activity Bar or Right Auxiliary Bar)
   - Full-screen & full-editor tab reader (`Ctrl+Alt+M`)
@@ -20,4 +20,6 @@
 ## Commercial & Enterprise Use
 - **Commercial Usage:** Permitted without restriction under the MIT License.
 - **Source Code:** 100% publicly auditable at https://github.com/j-a-y-e-s-h/mangabar
-- **Security & Privacy:** Operates entirely locally on the developer's workstation with zero remote telemetry or external telemetry endpoints.
+- **Security & privacy:** Verified engine downloads and local-library storage. Remote servers and source extensions have their own security and privacy implications.
+
+Browser mode is included in the free extension; it requires the running engine.

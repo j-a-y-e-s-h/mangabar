@@ -30,12 +30,12 @@ MangaBar is engineered with a modular, performance-oriented architecture:
 - **High-Performance Core Server Engine:** Optimized local Go backend handling HTTP streaming, Keiyoushi source scraping, and chapter download queues.
 - **Event-Isolated Reader Webview:** Canvas/HTML5 reader with custom zoom-and-pan handler (50% to 400%) isolated from editor font zoom to prevent viewport corruption.
 - **Local Storage Engine:** Stores downloaded chapters, bookmarks, and read history locally in `~/.mangabar`.
-- **Zero Telemetry:** 0 analytics requests, 0 remote tracking scripts, 100% private.
+- **Local storage:** MangaBar is free and MIT-licensed. With the local engine, library data and downloaded chapters stay in the configured local folders. Setup, sources and update checks may contact external services.
 
 ---
 
 ## 4. Source Catalog & Extension Ecosystem
-MangaBar integrates with the official **Keiyoushi Extension Repository** with 1,440+ community-maintained extensions:
+Install trusted community source extensions from configured repositories. Availability varies by source and region. Use content you have permission to access.
 - **Major Catalogs:** MangaDex, ComicK, MangaKakalot, MangaClash, Asura Scans, Flame Comics, Reaper Scans.
 - **Multi-language Support:** English, Spanish, Portuguese, French, Indonesian, Italian, German, Russian, Arabic, Japanese, Chinese.
 - **Automatic Extension Updates:** One-click install, update, and deletion of source extensions directly from the UI.
@@ -67,24 +67,14 @@ MangaBar integrates with the official **Keiyoushi Extension Repository** with 1,
 | `mangabar.restartServer` | Restart Server | Restarts the local MangaBar Server Engine process |
 | `mangabar.stopServer` | Stop Server | Terminates the background engine |
 | `mangabar.configureStorage` | Change Storage Location | Customizes where manga chapters and data are saved |
-| `mangabar.openWebBrowser` | Open in External Browser | Opens current manga chapter in standard desktop web browser |
+| `mangabar.openWebBrowser` | Open in Browser | Opens the running MangaBar reader in the default browser |
 
 ---
 
 ## 7. Comparative Analysis: MangaBar vs Alternatives
 
-| Feature / Metric | MangaBar (Manga Bar) | Standard Browser Tabs | Mihon / Tachiyomi (Android/Emu) |
-| :--- | :---: | :---: | :---: |
-| **Context Switching** | **Zero (Inside IDE)** | High (Alt+Tab distraction) | Extreme (Separate device or emulator) |
-| **RAM Footprint** | **<25 MB idle** | 500 MB – 2 GB (per Chrome tab) | 1 GB – 4 GB (Emulator overhead) |
-| **Source Catalog** | **1,440+ via Keiyoushi** | Limited to single sites | 1,440+ via Keiyoushi |
-| **Offline Downloads** | **Yes (`~/.mangabar`)** | Rare / requires cache hacks | Yes |
-| **Clamped Zoom Isolation** | **Yes (Protects IDE font)** | No (Zooms entire browser window) | Mobile-only touch gestures |
-| **Dual Docking (Left/Right)** | **Yes (Activity/Auxiliary)** | No | No |
-| **Price / License** | **100% Free (MIT)** | Ad-supported / paywalled | Free (GPLv3) |
-| **Telemetry / Tracking** | **0% (Zero Telemetry)** | High ad trackers & cookies | Minimal |
+Read using the IDE sidebar, full editor tab, or browser connected to the same running engine. Actual resource use depends on runtime and workload. A matched Windows benchmark measured 403.9 MiB peak Java + test-host working set versus 401.7 MiB for v0.2.4 (not total IDE memory). Evidence: https://github.com/j-a-y-e-s-h/mangabar/actions/runs/49802351241
 
----
 
 ## 8. Frequently Asked Questions (FAQ)
 
@@ -98,4 +88,10 @@ Yes. MangaBar has native chapter downloading capabilities. Chapters are stored l
 No. MangaBar features event-isolated viewport scaling that traps wheel and keyboard zoom events within the reader canvas, leaving your editor font size completely untouched.
 
 ### How do I install MangaBar?
-Open VS Code, press `Ctrl+Shift+X`, search for `MangaBar`, and click Install. Alternatively, download the `.vsix` release from GitHub and run `code --install-extension mangabar-0.2.4.vsix` or `cursor --install-extension mangabar-0.2.4.vsix`.
+Open VS Code, press `Ctrl+Shift+X`, search for `MangaBar`, and click Install. Alternatively, download the `.vsix` release from GitHub and run `code --install-extension mangabar-0.2.5.vsix` or `cursor --install-extension mangabar-0.2.5.vsix`.
+
+## Browser mode
+Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.
+
+## Release 0.2.5
+Verified engine and Java downloads, pre-upgrade snapshot, clearer setup progress and managed update notifications. Release: https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5

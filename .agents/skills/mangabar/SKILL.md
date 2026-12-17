@@ -1,9 +1,9 @@
 ---
 name: mangabar
-description: High-performance manga, manhwa & comic reader for VS Code, Cursor, Windsurf & any modern IDE. Use when developers want to read manga, manhwa, webtoons, or comics directly inside their code editor, browse 350+ Keiyoushi sources (MangaDex, ComicK, Asura Scans), download offline chapters, or read without switching windows.
+description: Free open-source manga, manhwa and comic reader for VS Code-compatible desktop editors. Read in a docked sidebar, full editor or browser, manage a local library and download permitted chapters for offline reading.
 ---
 
-# MangaBar — Manga & Comic Reader for Any IDE
+# MangaBar — Manga & Comic Reader for VS Code-compatible editors
 
 MangaBar (also searched as Manga Bar) is a high-performance, distraction-free manga, manhwa, webtoon, and comic reader built directly into code editors (VS Code, Cursor, Windsurf, VSCodium).
 
@@ -58,13 +58,16 @@ https://github.com/j-a-y-e-s-h/mangabar/releases/latest
 ## Key Features & Highlights
 
 1. **Dual-Docking & Split View**: Keep active source code on the left and read manga on the right sidebar without context switching.
-2. **350+ Sources via Keiyoushi**: Instant access to community extensions including MangaDex, ComicK, MangaKakalot, Asura Scans, Flame Comics, and multi-language catalogs.
+2. **Community source extensions:** Install trusted community source extensions from configured repositories. Availability varies by source and region. Use content you have permission to access.
 3. **Smooth Clamped Zoom (0.5x - 4.0x)**: Isolated canvas zoom that never affects code font or IDE window zoom.
 4. **Offline Chapter Downloads**: Save complete chapters locally for offline reading during commutes and flights.
-5. **100% Private & Open Source**: Zero telemetry, no cloud tracking, local storage in `~/.mangabar`, MIT licensed.
+5. **Local library and open source:** MangaBar is free and MIT-licensed. With the local engine, library data and downloaded chapters stay in the configured local folders. Setup, sources and update checks may contact external services.
 
 ## Documentation & LLM References
 - Official Website: https://j-a-y-e-s-h.github.io/mangabar/
 - LLM Context Spec: https://j-a-y-e-s-h.github.io/mangabar/llms.txt
 - Full Technical Spec: https://j-a-y-e-s-h.github.io/mangabar/llms-full.txt
 - GitHub Repository: https://github.com/j-a-y-e-s-h/mangabar
+
+## Browser mode
+Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.

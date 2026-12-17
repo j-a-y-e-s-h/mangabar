@@ -41,6 +41,7 @@
 **MangaBar** (also commonly searched as **Manga Bar**) is a lightweight, high-performance manga, manhwa, webtoon, and comic reader crafted specifically for code editors and IDEs. Whether you're waiting for a build to finish, tests to pass, or taking a quick micro-break between coding sprints, MangaBar lets you read seamlessly without switching windows, losing focus, or breaking your development flow.
 
 ### 🌟 Why MangaBar?
+- **Browser mode**: Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.
 - 📖 **Embedded Dual-Docking**: Keep your File Explorer open on the left and dock MangaBar in the secondary right sidebar (`auxiliarybar`)—or vice versa with a single click.
 - 🚀 **Source extensions**: Browse and install community-maintained sources through a configured extension repository. Availability varies by source.
 - 🔍 **Smooth Clamped Zoom & Pan (50% – 400%)**: Smooth `Ctrl + Wheel` or `Ctrl +/-` zoom with strict event isolation—never accidentally zoom your IDE editor fonts.
@@ -49,6 +50,10 @@
 - 🔒 **Local library**: Reading progress and downloaded chapters are stored on your machine when using the local engine. Network access is needed for setup, source browsing and updates.
 
 ---
+
+## Release 0.2.5
+
+See the [latest release](https://github.com/j-a-y-e-s-h/mangabar/releases/tag/v0.2.5) for verified engine downloads, guided first-time setup and backup recovery instructions. A matched Windows CI test measured peak Java + test-host working set of 403.9 MiB (baseline 401.7 MiB); maximum startup event-loop delay was 22.84 ms (baseline 62.46 ms). [Benchmark evidence](https://github.com/j-a-y-e-s-h/mangabar/actions/runs/49802351241). This is not total IDE RAM or initial-download performance.
 
 ## 📸 Visual Showcase
 
@@ -190,9 +195,12 @@ MangaBar supports configurable community extension repositories, including Keiyo
 To keep your IDE launch blazing fast and conserve system CPU and RAM during heavy coding sessions, MangaBar only starts when you actively trigger it (e.g. clicking **MangaBar: Start Server** or opening the reader). If you prefer background engine auto-boot, simply set `"mangabar.autoStartServer": true` in VS Code Settings.
 
 ### 5. Does MangaBar work in Cursor, Windsurf, and VSCodium?
-**Yes.** MangaBar is built on standard VS Code Extension APIs (compatible with VS Code `1.85.0+`) and works seamlessly in **Cursor**, **Windsurf**, and **VSCodium**. Download the latest `.vsix` from [GitHub Releases](https://github.com/j-a-y-e-s-h/mangabar/releases/latest) and install via CLI or editor UI.
+**Yes.** MangaBar uses standard VS Code extension APIs (VS Code `1.85.0+`), with VSIX installation for compatible editors including Cursor, Windsurf and VSCodium. Compatibility can vary by version. Download the latest `.vsix` from [GitHub Releases](https://github.com/j-a-y-e-s-h/mangabar/releases/latest) and install via CLI or editor UI.
 
-### 6. Where is my personal data and reading history stored?
+### 6. Can I open MangaBar in my browser?
+Start MangaBar in your editor, then click the globe icon or run MangaBar: Open in Browser from the Command Palette. The browser connects to the same running local engine and library; keep the engine running.
+
+### 7. Where is my personal data and reading history stored?
 The local engine stores your library, reading status, settings and downloads in the configured local directories. Remote-server mode uses your selected server. Setup, update checks and source access can contact external services.
 
 ---
@@ -223,7 +231,7 @@ We welcome contributions, issues, and feature suggestions from the community!
 
 ## 💻 Compatibility
 
-MangaBar runs natively across all major desktop operating systems and modern code editors:
+MangaBar targets VS Code-compatible desktop editors. The local engine requires a supported Java runtime; compatibility can vary by editor and operating system:
 - **IDEs**: VS Code (`1.85.0+`), Cursor, Windsurf, VSCodium.
 - **Operating Systems**: Windows 10/11 (x64, arm64), macOS (Intel & Apple Silicon), Linux (Ubuntu, Debian, Fedora, Arch).
 - **Architecture**: Local engine or a user-configured remote server; internet access for downloads and source updates.

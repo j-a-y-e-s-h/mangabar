@@ -3,12 +3,12 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://j-a-y-e-s-h.github.io/mangabar/</loc>
-    <lastmod>2026-10-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://raw.githubusercontent.com/j-a-y-e-s-h/mangabar/main/media/hero-banner.png</image:loc>
-      <image:title>MangaBar - Manga and Comic Reader for Any IDE</image:title>
+      <image:title>MangaBar manga and comic reader for VS Code-compatible editors</image:title>
       <image:caption>High-performance manga and comic reader extension for VS Code, Cursor, Windsurf, and VSCodium</image:caption>
     </image:image>
     <image:image>
@@ -19,19 +19,19 @@
   </url>
   <url>
     <loc>https://j-a-y-e-s-h.github.io/mangabar/llms.txt</loc>
-    <lastmod>2026-10-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://j-a-y-e-s-h.github.io/mangabar/llms-full.txt</loc>
-    <lastmod>2026-10-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://j-a-y-e-s-h.github.io/mangabar/pricing.md</loc>
-    <lastmod>2026-10-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
