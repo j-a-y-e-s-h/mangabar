@@ -1,1 +1,1 @@
-{"version":"0.2.5","registry":"VS Code Marketplace","sha256":"8038f505fec4a85a409c8283389cbb8f3f0c19974a08279f780efb580af561f1","reason":"Retry existing approved release using active trusted publishing policy"}
+{"version":"0.2.5","registry":"VS Code Marketplace","sha256":"8038f505fec4a85a409c8283389cbb8f3f0c19974a08279f780efb580af561f1","reason":"Retry with official vsce 4.1.1 containing the final Marketplace OIDC token exchange contract"}
