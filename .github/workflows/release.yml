@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/release-intent-v0.2.5.json']
+    paths: ['.github/marketplace-retry-v0.2.5.json']
 
 permissions:
   contents: read
@@ -17,16 +17,20 @@ concurrency:
 
 jobs:
   verify:
+    if: github.event_name != 'push'
     uses: ./.github/workflows/verify.yml
   backend-upgrade:
+    if: github.event_name != 'push'
     uses: ./.github/workflows/backend-upgrade.yml
   resource-comparison:
+    if: github.event_name != 'push'
     uses: ./.github/workflows/resource-comparison.yml
   publish-stores:
     needs: [verify, backend-upgrade, resource-comparison]
-    if: github.ref_type == 'tag' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    if: github.ref_type == 'tag' && github.event_name != 'push'
     permissions:
       contents: write
+      id-token: write
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -35,14 +39,14 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install Dependencies
         run: npm ci
 
       - name: Verify explicit release version
         run: |
-          node -e "const v=require('./package.json').version; if (process.env.GITHUB_EVENT_NAME==='push') { if (v!=='0.2.5'||require('./.github/release-intent-v0.2.5.json').version!==v) process.exit(1) } else if (process.env.GITHUB_REF_NAME!=='v'+v) process.exit(1)"
+          node -e "const v=require('./package.json').version; if (process.env.GITHUB_REF_NAME!=='v'+v) process.exit(1)"
           echo "RELEASE_TAG=v$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
 
       - name: Compile Extension
@@ -68,24 +72,11 @@ jobs:
               assert not any(n.startswith(('extension/bin/classes/', 'extension/data/')) for n in z.namelist())
           PY
           sha256sum "$file" > SHA256SUMS.txt
-          if [ "$GITHUB_EVENT_NAME" = push ]; then
-            gh release create "$RELEASE_TAG" "$file" SHA256SUMS.txt --target "$GITHUB_SHA" --title "MangaBar $RELEASE_TAG" --notes-file RELEASE_NOTES_0.2.5.md
-          else
-            gh release upload "$RELEASE_TAG" "$file" SHA256SUMS.txt
-          fi
+          gh release upload "$RELEASE_TAG" "$file" SHA256SUMS.txt
 
       - name: Publish to VS Code Marketplace
         id: marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: |
-          if [ -n "$VSCE_PAT" ]; then
-            echo "Publishing to Visual Studio Code Marketplace..."
-            npx @vscode/vsce publish --packagePath mangabar-*.vsix -p "$VSCE_PAT" --no-dependencies
-            echo "Successfully published to VS Code Marketplace!"
-          else
-            echo '::error::VSCE_PAT is not configured'; exit 1
-          fi
+        run: npx --yes @vscode/vsce@4.0.0 publish --oidc --packagePath mangabar-*.vsix
 
       - name: Publish to Open VSX Registry
         if: always() && steps.github_release.outcome == 'success'
@@ -100,3 +91,30 @@ jobs:
             echo '::error::OPEN_VSX_TOKEN is not configured'; exit 1
           fi
 
+
+  # One-time recovery: reuse the exact already released, tested 0.2.5 bytes.
+  marketplace-recovery:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download verified release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v0.2.5 --repo "$GITHUB_REPOSITORY" --pattern mangabar-0.2.5.vsix
+          echo '8038f505fec4a85a409c8283389cbb8f3f0c19974a08279f780efb580af561f1  mangabar-0.2.5.vsix' | sha256sum --check
+          python - <<'PY'
+          import json, zipfile
+          with zipfile.ZipFile('mangabar-0.2.5.vsix') as z:
+              p = json.loads(z.read('extension/package.json'))
+              assert (p['publisher'], p['name'], p['version']) == ('j-a-y-e-s-h', 'mangabar', '0.2.5')
+          PY
+      - name: Publish existing VSIX with trusted publishing
+        run: npx --yes @vscode/vsce@4.0.0 publish --oidc --packagePath mangabar-0.2.5.vsix
